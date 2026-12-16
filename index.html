@@ -367,6 +367,7 @@ const rd=$('#read').children;['F1','F2','F3'].forEach((n,i)=>{rd[i].innerHTML=`$
 function aim(b,h,r,F){aimS.b=b;aimS.h=h;aimS.r=r;if(!raf)raf=requestAnimationFrame(tick);drawSpec(F||form(b,h,r));
 $('#pars').textContent=`Openness ${Math.round(h*100)}% · backness ${Math.round(b*100)}% · rounding ${Math.round(r*100)}%`}
 
+const SYN='synth.js?v=5';
 let ac=null,out=null,node=null,nb=null,eng='none',readyP=Promise.resolve();
 const snd=$('#snd');
 const mixF=(a,b,w)=>a.map((x,i)=>x+(b[i]-x)*w);
@@ -383,7 +384,7 @@ const dry=ac.createGain();dry.gain.value=.85;const wet=ac.createGain();wet.gain.
 lp.connect(comp);comp.connect(dry);dry.connect(ac.destination);comp.connect(cv);cv.connect(wet);wet.connect(ac.destination);out=lp;
 nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const c=nb.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;
 eng='basic';
-if(ac.audioWorklet&&window.AudioWorkletNode){readyP=ac.audioWorklet.addModule('synth.js').then(()=>{node=new AudioWorkletNode(ac,'vowel-synth',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[1]});node.connect(out);eng='worklet'}).catch(()=>{snd.textContent='This browser is using the simpler voice.'})}
+if(ac.audioWorklet&&window.AudioWorkletNode){readyP=ac.audioWorklet.addModule(SYN).then(()=>{node=new AudioWorkletNode(ac,'vowel-synth',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[1]});node.connect(out);eng='worklet'}).catch(()=>{snd.textContent='This browser is using the simpler voice.'})}
 }catch(e){ac=null;eng='none'}}
 function wake(){initAudio();if(!ac){snd.textContent='Sound is blocked in this view. Try opening the page in its own browser tab.';return false}if(ac.state!=='running')ac.resume().catch(()=>{});return true}
 function onsetEv(E,t0,p,fr){const F=vF(p),B=BW.map(x=>x*sc()),F0=f0B()*(1+.05*(1-p.h));
@@ -556,15 +557,23 @@ const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})(
 function feed(y){const R=ring.length;for(let i=0;i<y.length;i++)ring[(rw+i)%R]=y[i];rw+=y.length;const b=new Float32Array(lp.length+y.length);b.set(lp);b.set(y,lp.length);lp=b;let p=0;
 while(lp.length-p>=live.N){const f=anFrame(lp.subarray(p,p+live.N),live.fs);f.abs=lp0+p;onFrame(live,f);p+=live.H}lp=lp.slice(p);lp0+=p}
 function ringGet(a,b){const R=ring.length;a=Math.max(a,rw-R,0);b=Math.min(b,rw);const o=new Float32Array(Math.max(0,b-a));for(let i=a;i<b;i++)o[i-a]=ring[i%R];return o}
-function stopMic(){if(!mic)return;mic.st.getTracks().forEach(t=>t.stop());try{mic.src.disconnect();mic.tp.disconnect()}catch(e){}mic=null;if(live&&live.seg)endSeg(live);$('#lv').innerHTML='';$('#flv').innerHTML='';const b=$('#listen');b.textContent='Start listening';b.classList.remove('on');rmsg('Stopped. Your takes stay on the charts until you clear them.')}
+function stopMic(){if(!mic)return;mic.st.getTracks().forEach(t=>t.stop());try{mic.src.disconnect();mic.tp.disconnect()}catch(e){}if(mic.cx!==ac)mic.cx.close().catch(()=>{});mic=null;if(live&&live.seg)endSeg(live);$('#lv').innerHTML='';$('#flv').innerHTML='';const b=$('#listen');b.textContent='Start listening';b.classList.remove('on');rmsg('Stopped. Your takes stay on the charts until you clear them.')}
 $('#listen').addEventListener('click',async()=>{if(mic){stopMic();return}if(!wake())return;const md=navigator.mediaDevices;
 const blocked=()=>rmsg(inFrame?'The microphone is blocked inside this view. Open the public copy at claptar.github.io/pronunciation-map to listen live, or upload a recording here.':'The browser did not allow the microphone. Allow microphone access for this page and try again, or upload a recording.');
 if(!md||!md.getUserMedia){blocked();return}
-try{const st=await md.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});await readyP;if(eng!=='worklet'){st.getTracks().forEach(t=>t.stop());rmsg('Live listening needs a newer browser. Upload a recording instead.');return}
-const src=ac.createMediaStreamSource(st),tp=new AudioWorkletNode(ac,'tap',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]}),z=ac.createGain();z.gain.value=0;src.connect(tp);tp.connect(z);z.connect(ac.destination);
-const d=decim(ac.sampleRate);ring=new Float32Array(Math.round(d.fs*20));rw=0;lp=new Float32Array(0);lp0=0;live=stream(d.fs,true,ringGet);tp.port.onmessage=e=>feed(d.push(e.data));
-mic={st,src,tp};sgInit();const b=$('#listen');b.textContent='Stop listening';b.classList.add('on');$('#sgcap').textContent='Live spectrogram, 0 to 5 kHz. Dots: F1 (pink), F2 (teal), F3 (grey).';
-rmsg(selV&&selV.m?`Listening. Say ${selV.k} (for example in "${selV.w?selV.w.split(', ')[0]:selV.k}"), then pause.`:'Listening. Say a vowel or a word, then pause.')}catch(e){blocked()}});
+let st=null;
+try{st=await md.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){if(e&&e.name==='NotFoundError')rmsg('No microphone was found. Plug one in, or upload a recording.');else blocked();return}
+try{await readyP;let cx=ac,src;
+try{src=ac.createMediaStreamSource(st)}catch(e){const tr=st.getAudioTracks()[0],sr=tr&&tr.getSettings?tr.getSettings().sampleRate:0,C=window.AudioContext||window.webkitAudioContext;cx=new C(sr?{sampleRate:sr}:{});src=cx.createMediaStreamSource(st)}
+if(cx.state!=='running')await cx.resume().catch(()=>{});
+const d=decim(cx.sampleRate);let tp=null;
+try{if(cx!==ac)await cx.audioWorklet.addModule(SYN);tp=new AudioWorkletNode(cx,'tap',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]});tp.port.onmessage=e=>feed(d.push(e.data))}
+catch(e){tp=cx.createScriptProcessor(2048,1,1);tp.onaudioprocess=ev=>feed(d.push(ev.inputBuffer.getChannelData(0)))}
+const z=cx.createGain();z.gain.value=0;src.connect(tp);tp.connect(z);z.connect(cx.destination);
+ring=new Float32Array(Math.round(d.fs*20));rw=0;lp=new Float32Array(0);lp0=0;live=stream(d.fs,true,ringGet);
+mic={st,src,tp,cx};sgInit();const b=$('#listen');b.textContent='Stop listening';b.classList.add('on');$('#sgcap').textContent='Live spectrogram, 0 to 5 kHz. Dots: F1 (pink), F2 (teal), F3 (grey).';
+rmsg(selV&&selV.m?`Listening. Say ${selV.k} (for example in "${selV.w?selV.w.split(', ')[0]:selV.k}"), then pause.`:'Listening. Say a vowel or a word, then pause.')}
+catch(e){st.getTracks().forEach(t=>t.stop());rmsg(`The microphone was allowed, but listening could not start (${e&&e.name?e.name+': ':''}${e&&e.message?e.message:e}). Reload the page and try again, or upload a recording.`)}});
 $('#upl').addEventListener('change',async e=>{const fl=e.target.files&&e.target.files[0];e.target.value='';if(!fl)return;if(!wake())return;rmsg('Reading '+fl.name+'…');
 try{const ab=await ac.decodeAudioData(await fl.arrayBuffer()),ch=ab.getChannelData(0).subarray(0,Math.round(ab.sampleRate*90)),d=decim(ab.sampleRate),y=d.push(ch),S=stream(d.fs,false,(a,b)=>y.slice(Math.max(0,a),Math.min(y.length,b))),fr=[];
 for(let p=0;p+S.N<=y.length;p+=S.H){const f=anFrame(y.subarray(p,p+S.N),d.fs);f.abs=p;fr.push(f)}let mx=0;fr.forEach(f=>{if(f.rms>mx)mx=f.rms});S.thr=mx*.12;const n0=takes.length,t0=tn;fr.forEach(f=>onFrame(S,f));endSeg(S);
