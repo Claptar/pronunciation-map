@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vowel space explorer</title>
-<meta name="claude:search" content="An interactive vowel chart for English (RP) with Russian vowels overlaid and arrows showing how each Russian vowel splits into English ones. Click any point on the chart to hear a synthesized vowel at that tongue position, alone or inside an h_d word, or drag to glide between vowels; example words can be played in a British text-to-speech voice. A side view of the mouth, a lip shape and a formant spectrum update as you move. Also known as an IPA vowel trapezoid, vowel quadrilateral or formant synthesizer.">
+<meta name="claude:search" content="An interactive vowel chart for English (RP) with Russian vowels overlaid and arrows showing how each Russian vowel splits into English ones. Click any point on the chart to hear a synthesized vowel at that tongue position, alone or inside an h_d word, or drag to glide between vowels; record or upload your own voice to see where your vowels land, with a spectrogram; example words can be played in a British text-to-speech voice. A side view of the mouth, a lip shape and a formant spectrum update as you move. Also known as an IPA vowel trapezoid, vowel quadrilateral or formant synthesizer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;800&display=swap" rel="stylesheet">
@@ -34,10 +34,28 @@ button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:
 </header>
 
 <style>
-.grid{display:grid;gap:14px 24px;grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "chart" "side" "info"}
+.grid{display:grid;gap:14px 24px;grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "chart" "rec" "side" "info"}
+.rec{grid-area:rec;border-top:1px solid var(--line);padding-top:14px}
+.rgrid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.rgrid{grid-template-columns:minmax(0,340px) minmax(0,1fr)}}
+.sgw{position:relative}
+#sg{width:100%;height:180px;display:block;border-radius:8px;background:var(--band);color:var(--ink);border-top:1px solid var(--mut)}
+.sgax span{position:absolute;right:8px;font-size:13px;color:var(--mut);transform:translateY(50%);pointer-events:none}
+.up{position:relative;display:inline-flex}.up input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}.up span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--ink);font-size:15px}
+.up input:focus-visible+span{outline:3px solid var(--ru);outline-offset:2px}
+.ghostb{background:transparent;color:var(--ink);border-color:var(--line)}
+#listen.on{background:var(--ru);border-color:var(--ru)}
+.tk2{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 6px;border-top:1px solid var(--line);font-size:14px;cursor:pointer;border-radius:6px}
+.tk2.cur{background:var(--band)}
+.tk2 b{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);align-items:center;justify-content:center;font-size:13px}
+.tk2 .co{grid-column:2/4;color:var(--mut);font-size:13px}
+.tk2 button{min-height:40px;padding:0 12px;font-size:14px;background:transparent;color:var(--ink);border-color:var(--line)}
+.you{cursor:pointer}.you circle{fill:var(--ink);stroke:var(--bg);stroke-width:2}.you text{fill:var(--bg);font-size:13px;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.you.cur circle{stroke:var(--ru);stroke-width:3}
+.live{fill:none;stroke:var(--ru);stroke-width:3}
 .top{grid-area:top}.cht{grid-area:chart}.side{grid-area:side;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}.inf{grid-area:info}
-@media(min-width:520px){.grid{grid-template-columns:minmax(130px,30%) minmax(0,560px);grid-template-areas:"top top" "side chart" "info info";justify-content:start}.side{display:block}}
-@media(min-width:1000px){.grid{grid-template-columns:250px minmax(0,560px) minmax(0,1fr);grid-template-areas:"top top top" "side chart info"}#info .row{grid-template-columns:minmax(0,1fr)!important;gap:0!important}}
+@media(min-width:520px){.grid{grid-template-columns:minmax(130px,30%) minmax(0,560px);grid-template-areas:"top top" "side chart" "rec rec" "info info";justify-content:start}.side{display:block}}
+@media(min-width:1000px){.grid{grid-template-columns:250px minmax(0,560px) minmax(0,1fr);grid-template-areas:"top top top" "side chart info" "rec rec rec"}#info .row{grid-template-columns:minmax(0,1fr)!important;gap:0!important}}
 .ctrl{display:flex;flex-wrap:wrap;gap:8px 8px;align-items:center;margin-bottom:6px}
 .pill{position:relative;display:inline-flex}
 .pill input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
@@ -148,9 +166,29 @@ button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:
 <text class="ax" x="40" y="45" text-anchor="end">close</text><text class="axs" x="40" y="62" text-anchor="end">tongue high</text>
 <text class="ax" x="148" y="195" text-anchor="end">mid</text>
 <text class="ax" x="234" y="345" text-anchor="end">open</text><text class="axs" x="234" y="362" text-anchor="end">jaw open</text>
-<g id="trail"></g><g id="ar"></g><g id="mk"></g><g id="dot"></g>
+<g id="trail"></g><g id="ar"></g><g id="mk"></g><g id="dot"></g><g id="you"></g><g id="lv"></g>
 </svg>
 <div class="lg"><span><i style="background:var(--ruf);border:2px solid var(--ru);border-radius:3px"></i>Russian, stressed</span><span><i style="background:var(--unf);border:2px solid var(--un)"></i>RP, lips spread or neutral</span><span><i style="background:var(--rof);border:2px solid var(--ro)"></i>RP, lips rounded</span><span>ː long vowel</span><span><i style="background:none;border-radius:0;height:0;border-top:2px dashed var(--ru);width:20px"></i>trap</span></div>
+</section>
+
+<section class="rec" id="rec" aria-label="Record yourself">
+<h2 style="font-size:20px;margin:0 0 6px">Your voice on the chart</h2>
+<div class="rgrid">
+<div>
+<div class="ctrl">
+<button id="listen" type="button">Start listening</button>
+<label class="up"><input type="file" id="upl" accept="audio/*,.ogg,.oga,.opus,.m4a,.mp3,.wav,.webm"><span>Upload a recording</span></label>
+<button id="clr" type="button" class="ghostb">Clear</button>
+</div>
+<p id="rmsg" class="cap">Click a target vowel on the chart, press Start listening and say it. Each time you pause, what you said becomes a numbered dot on both charts. You can also upload a recording, such as a voice message: each word becomes a dot. Recordings never leave your browser.</p>
+<div id="takes"></div>
+</div>
+<div>
+<div class="sgw"><canvas id="sg" height="180"></canvas><div class="sgax"><span style="bottom:20%">1 kHz</span><span style="bottom:40%">2 kHz</span><span style="bottom:60%">3 kHz</span><span style="bottom:80%">4 kHz</span></div></div>
+<div class="cap" id="sgcap">Spectrogram, 0 to 5 kHz. Dots: F1 (pink), F2 (teal), F3 (grey).</div>
+<p class="cap">Your mouth is not the same size as the reference speakers', so compare your takes with each other as well as with the targets. Choose High voice above if your voice is high.</p>
+</div>
+</div>
 </section>
 
 <section class="inf" aria-label="About the selected vowel">
@@ -179,7 +217,7 @@ button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:
 <text class="tk" x="62" y="34" text-anchor="end">200</text><text class="tk" x="62" y="114" text-anchor="end">400</text><text class="tk" x="62" y="194" text-anchor="end">600</text><text class="tk" x="62" y="274" text-anchor="end">800</text><text class="tk" x="62" y="354" text-anchor="end">1000</text>
 <text class="tk" x="300" y="394" text-anchor="middle">F2 in Hz, the second resonance: higher = tongue further forward</text>
 <text class="tk" transform="translate(16,190) rotate(-90)" text-anchor="middle">F1 in Hz, the first resonance: higher = mouth more open</text>
-<g id="fgh"></g><g id="fmk"></g><g id="fdot"></g>
+<g id="fgh"></g><g id="fmk"></g><g id="fdot"></g><g id="fyou"></g><g id="flv"></g>
 </svg>
 <p class="k" style="font-size:14px;margin-top:6px">Each vowel is placed by its two lowest resonances (formants), measured from male speakers. RP: Hawkins and Midgley (2005), young speakers saying heed, hid, head and so on. Russian: Fant (и, а, о, у), Sorokin and colleagues (э, after a hard consonant) and Moscow State University phonetics notes (ы). ə is estimated. Both axes run backwards so this chart lines up with the one above. The dashed circle shows where a rounded vowel would land with spread lips. Clicking a symbol plays these measured values; clicking anywhere else uses the page's voice model.</p>
 </div>
@@ -437,7 +475,7 @@ const chart=$('#chart'),trail=$('#trail');
 let drag=false,tp=[];
 function attach(svg,toBH){const sp=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
 const drawTrail=()=>{trail.innerHTML=tp.length>1?`<polyline points="${tp.map(q=>f1(q[0])+','+f1(q[1])).join(' ')}" fill="none" style="stroke:var(--ink)" stroke-opacity=".35" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`:''};
-svg.addEventListener('pointerdown',e=>{stopTour();const g=e.target.closest('.pt');try{svg.setPointerCapture(e.pointerId)}catch(_){}
+svg.addEventListener('pointerdown',e=>{stopTour();const yk=e.target.closest('.you');if(yk){selTake(+yk.dataset.j,true);return}const g=e.target.closest('.pt');try{svg.setPointerCapture(e.pointerId)}catch(_){}
 if(g){const v=ALL[g.dataset.k];showVowel(v.k);trail.innerHTML='';drag=false;holdStart(v,frame(),dur(v.d));return}
 const p=sp(e),q=toBH(p.x,p.y),s=setFree(q.b,q.h);drag=true;tp=[pos(q.b,q.h)];drawTrail();holdStart(s,frame(),lenFree())});
 svg.addEventListener('pointermove',e=>{if(!drag)return;const p=sp(e),q=toBH(p.x,p.y),s=setFree(q.b,q.h);tp.push(pos(q.b,q.h));drawTrail();holdMove(s)});
@@ -459,6 +497,82 @@ rnd.addEventListener('pointerdown',()=>{stopTour();const q=rTarget();if(q){rh=tr
 const rEnd=()=>{if(rh){rh=false;holdEnd()}};
 rnd.addEventListener('pointerup',rEnd);rnd.addEventListener('pointercancel',rEnd);window.addEventListener('pointerup',rEnd);
 rnd.addEventListener('keyup',e=>{if(/^(Arrow|Page|Home|End)/.test(e.key)){const q=rTarget();if(q)sayV(q,'alone',.35)}});
+
+const NSR=11025,NF=512;
+function firLP(fc,L){const h=new Float32Array(L),M=(L-1)/2;let s=0;for(let n=0;n<L;n++){const t=n-M,x=t===0?2*fc:Math.sin(2*Math.PI*fc*t)/(Math.PI*t);h[n]=x*(.54-.46*Math.cos(2*Math.PI*n/(L-1)));s+=h[n]}for(let n=0;n<L;n++)h[n]/=s;return h}
+function decim(sr){const D=Math.max(1,Math.round(sr/NSR)),fs=sr/D,L=D>1?8*D+1:1,h=D>1?firLP(.42/D,L):null;let hist=new Float32Array(Math.max(0,L-1)),ph=0;
+return{fs,push(x){if(!h)return Float32Array.from(x);const buf=new Float32Array(L-1+x.length);buf.set(hist);buf.set(x,L-1);const out=[];let i=ph;for(;i<x.length;i+=D){let s=0;const e=L-1+i;for(let k=0;k<L;k++)s+=h[k]*buf[e-k];out.push(s)}ph=i-x.length;hist=buf.slice(buf.length-(L-1));return Float32Array.from(out)}}}
+function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+for(let len=2;len<=n;len<<=1){const a=-2*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a),hl=len>>1;for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let j=0;j<hl;j++){const k=i+j+hl,vr=re[k]*cr-im[k]*ci,vi=re[k]*ci+im[k]*cr;re[k]=re[i+j]-vr;im[k]=im[i+j]-vi;re[i+j]+=vr;im[i+j]+=vi;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}}
+function lpc(r,p){const a=new Float64Array(p+1);a[0]=1;let e=r[0];if(!(e>0))return null;for(let i=1;i<=p;i++){let c=r[i];for(let j=1;j<i;j++)c+=a[j]*r[i-j];const k=-c/e,t=a.slice();for(let j=1;j<i;j++)a[j]=t[j]+k*t[i-j];a[i]=k;e*=1-k*k;if(!(e>0))return null}return a}
+function roots(a){const p=a.length-1,re=new Float64Array(p),im=new Float64Array(p);for(let i=0;i<p;i++){const g=2*Math.PI*i/p+.4;re[i]=.9*Math.cos(g);im[i]=.9*Math.sin(g)}
+for(let it=0;it<200;it++){let mx=0;for(let i=0;i<p;i++){let pr=1,pi=0;for(let k=1;k<=p;k++){const tr=pr*re[i]-pi*im[i]+a[k],ti=pr*im[i]+pi*re[i];pr=tr;pi=ti}let dr=1,di=0;for(let j=0;j<p;j++){if(j===i)continue;const xr=re[i]-re[j],xi=im[i]-im[j],tr=dr*xr-di*xi,ti=dr*xi+di*xr;dr=tr;di=ti}const dd=dr*dr+di*di||1e-30,qr=(pr*dr+pi*di)/dd,qi=(pi*dr-pr*di)/dd;re[i]-=qr;im[i]-=qi;mx=Math.max(mx,Math.abs(qr)+Math.abs(qi))}if(mx<1e-9)break}return[re,im]}
+let HW=null;
+function anFrame(x,fs){const N=x.length;if(!HW||HW.length!==N){HW=new Float64Array(N);for(let n=0;n<N;n++)HW[n]=.54-.46*Math.cos(2*Math.PI*n/(N-1))}
+let r0=0;for(let n=0;n<N;n++)r0+=x[n]*x[n];const rms=Math.sqrt(r0/N);
+const w=new Float64Array(N);for(let n=0;n<N;n++)w[n]=(x[n]-(n?.97*x[n-1]:0))*HW[n];
+const re=new Float64Array(NF),im=new Float64Array(NF);re.set(w.subarray(0,Math.min(N,NF)));fft(re,im);const col=new Float32Array(NF/2);for(let k=0;k<NF/2;k++)col[k]=10*Math.log10(re[k]*re[k]+im[k]*im[k]+1e-12);
+let per=0;const l0=Math.floor(fs/400),l1=Math.ceil(fs/70);for(let l=l0;l<=l1&&l<N-40;l++){let s=0;for(let n=0;n+l<N;n++)s+=x[n]*x[n+l];const v=s/(r0+1e-12)*N/(N-l);if(v>per)per=v}
+const res={rms,col,per,F:null};if(rms<1e-4)return res;
+const p=12,r=new Float64Array(p+1);for(let l=0;l<=p;l++){let s=0;for(let n=0;n+l<N;n++)s+=w[n]*w[n+l];r[l]=s}r[0]*=1.0001;
+const a=lpc(r,p);if(!a)return res;const[zr,zi]=roots(a),fm=[];
+for(let i=0;i<p;i++){if(zi[i]<=0)continue;const m=Math.hypot(zr[i],zi[i]),f=Math.atan2(zi[i],zr[i])*fs/(2*Math.PI),bw=-Math.log(m)*fs/Math.PI;if(f>180&&f<fs/2-250&&bw<600)fm.push(f)}
+fm.sort((u,v)=>u-v);const F1=fm.find(f=>f<1100);if(F1){const F2=fm.find(f=>f>F1+150&&f<3200);if(F2){const F3=fm.find(f=>f>F2+150);res.F=[F1,F2,F3||F2+800]}}return res}
+const REFV=RP.concat(RU).filter(v=>v.m);
+function place(F1,F2){let sw=0,sx=0,sy=0,sb=0,sh=0,sr=0,best=null,bd=1e9;for(const v of REFV){const d=Math.hypot(Math.log(F2/v.m[1]),1.4*Math.log(F1/v.m[0]));if(d<bd){bd=d;best=v}const w=1/(d*d+1e-4),[x,y]=pos(v.b,v.h);sw+=w;sx+=w*x;sy+=w*y;sb+=w*v.b;sh+=w*v.h;sr+=w*v.r}return{x:sx/sw,y:sy/sw,b:sb/sw,h:sh/sw,r:sr/sw,near:best}}
+const sg=$('#sg'),rmsg=t=>{$('#rmsg').textContent=t};let sgc=null,sgw=0,sgh=0,inkC=[0,0,0],bgC=[255,255,255],f2C='#0b7566',f3C='#888',dbTop=-1e9;
+const rgb=s=>(s.match(/[\d.]+/g)||[0,0,0]).slice(0,3).map(Number);
+const cssCol=v=>{const e=document.createElement('i');e.style.color='var('+v+')';document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c};
+function sgInit(){const dp=window.devicePixelRatio||1;sgw=Math.max(200,Math.round(sg.clientWidth*dp));sgh=Math.round(180*dp);sg.width=sgw;sg.height=sgh;sgc=sg.getContext('2d');const cs=getComputedStyle(sg);inkC=rgb(cs.color);bgC=rgb(cs.backgroundColor);f2C=cssCol('--ro');f3C=cs.borderTopColor||'#888';sgc.fillStyle=cs.backgroundColor;sgc.fillRect(0,0,sgw,sgh)}
+function colImg(col,fs,top,wpx){const img=sgc.createImageData(wpx,sgh),d=img.data;for(let y=0;y<sgh;y++){const k=Math.min(col.length-1,Math.round(5000*(1-y/sgh)*NF/fs)),v=Math.max(0,Math.min(1,(col[k]-(top-55))/55)),t=v*v*(3-2*v);for(let c=0;c<3;c++){const val=bgC[c]+(inkC[c]-bgC[c])*t;for(let x=0;x<wpx;x++)d[(y*wpx+x)*4+c]=val}for(let x=0;x<wpx;x++)d[(y*wpx+x)*4+3]=255}return img}
+function fDots(F,x,w){if(!F)return;const dp=window.devicePixelRatio||1,s=Math.max(2,Math.round(2*dp));[['#d4537e',F[0]],[f2C,F[1]],[f3C,F[2]]].forEach(([c,f])=>{if(f>5000)return;sgc.fillStyle=c;sgc.fillRect(x,Math.round(sgh*(1-f/5000))-s/2,Math.max(w,s),s)})}
+function sgLive(f,fs){if(!sgc)sgInit();const dp=window.devicePixelRatio||1,cw=Math.max(1,Math.round(2*dp));let m=-1e9;for(const v of f.col)if(v>m)m=v;dbTop=Math.max(dbTop-.08,m);sgc.drawImage(sg,-cw,0);sgc.putImageData(colImg(f.col,fs,dbTop,cw),sgw-cw,0);if(f.v)fDots(f.F,sgw-cw,cw)}
+function sgShow(fr,fs,mark){sgInit();let m=-1e9;fr.forEach(f=>{for(const v of f.col)if(v>m)m=v});const cw=sgw/Math.max(1,fr.length);fr.forEach((f,i)=>{const x=Math.floor(i*cw),w=Math.max(1,Math.floor((i+1)*cw)-x);sgc.putImageData(colImg(f.col,fs,m,w),x,0);if(f.v)fDots(f.F,x,w)});
+if(mark){sgc.fillStyle=cssCol('--ru');[mark[0],mark[1]].forEach(i=>sgc.fillRect(Math.floor(i*cw),0,Math.max(2,Math.round(window.devicePixelRatio||1)),sgh))}}
+let takes=[],curT=-1,tn=0,hist=[];
+const pc=x=>(x>0?'+':'')+Math.round(x*100)+'%';
+function coach(t){const v=t.target;if(!v||!v.m)return'';const d1=t.Fn[0]/v.m[0]-1,d2=t.Fn[1]/v.m[1]-1,o=[],big=x=>Math.abs(x)>.3,rd=v.r>.3;
+if(d1>.12)o.push(big(d1)?'far too open: close the jaw':'too open: close the jaw a little');else if(d1<-.12)o.push(big(d1)?'far too close: open the jaw more':'too close: open the jaw a little');
+if(d2>.1)o.push(rd?'too bright: round the lips more or pull the tongue back':(big(d2)?'tongue much too far forward: pull it back':'tongue too far forward: pull it back a little'));else if(d2<-.1)o.push(rd?'too dark: bring the tongue forward':(big(d2)?'tongue much too far back: push it forward, lips spread':'tongue too far back: push it forward a little'));
+const s=o.join('; '),cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
+return(t.pl.near!==v?`Sounds closer to ${t.pl.near.k} than to ${v.k}. `:'')+`Against ${v.k}: F1 ${pc(d1)}, F2 ${pc(d2)}. `+(s?cap(s)+'.':'On target.')}
+function drawTakes(){$('#you').innerHTML=takes.map((t,j)=>`<g class="you${j===curT?' cur':''}" data-j="${j}"><circle cx="${f1(t.pl.x)}" cy="${f1(t.pl.y)}" r="${j===curT?13:11}"/><text x="${f1(t.pl.x)}" y="${f1(t.pl.y)}">${t.i}</text></g>`).join('');
+$('#fyou').innerHTML=takes.map((t,j)=>`<g class="you${j===curT?' cur':''}" data-j="${j}"><circle cx="${f1(fx(t.Fn[1]))}" cy="${f1(fy(t.Fn[0]))}" r="${j===curT?12:10}"/><text x="${f1(fx(t.Fn[1]))}" y="${f1(fy(t.Fn[0]))}">${t.i}</text></g>`).join('');
+$('#takes').innerHTML=takes.map((t,j)=>`<div class="tk2${j===curT?' cur':''}" data-j="${j}"><b>${t.i}</b><span>${t.target?'Target '+t.target.k+' · ':''}lands near ${t.pl.near.k} · F1 ${Math.round(t.F[0])}, F2 ${Math.round(t.F[1])} Hz</span><span><button type="button" data-a="play" aria-label="Play take ${t.i}">Play</button> <button type="button" data-a="del" aria-label="Remove take ${t.i}">×</button></span>${t.co?`<span class="co">${t.co}</span>`:''}</div>`).join('')}
+function selTake(j,play){const t=takes[j];if(!t)return;curT=j;drawTakes();sgShow(t.fr,t.fs,t.mk);aim(t.pl.b,t.pl.h,t.pl.r,[t.F[0],t.F[1],t.F[2],3500*sc(),4500*sc()]);
+$('#sgcap').textContent=`Take ${t.i}: spectrogram 0 to 5 kHz. Dots: F1 (pink), F2 (teal), F3 (grey). The two red lines mark the stretch that was measured.`;if(play)playTake(t)}
+function playTake(t){if(!wake())return;try{const b=ac.createBuffer(1,t.s.length,t.fs);b.copyToChannel(t.s,0);const s=ac.createBufferSource();s.buffer=b;const g=ac.createGain();g.gain.value=1.4;s.connect(g);g.connect(ac.destination);s.start()}catch(e){}}
+function addTake(F,s,fs,fr,mk){const Fn=F.map(f=>f/sc()),pl=place(Fn[0],Fn[1]),t={i:++tn,F,Fn,pl,s,fs,fr,mk,target:selV&&selV.m?selV:null};t.co=coach(t);takes.push(t);if(takes.length>12)takes.shift();if(mic){curT=takes.length-1;drawTakes()}else selTake(takes.length-1,false)}
+function stream(fs,live,get){return{fs,live,get,N:Math.round(.03*fs),H:Math.round(.01*fs),seg:null,peak:0,quiet:0,k:0}}
+function onFrame(S,f){S.peak=Math.max(S.live?S.peak*.9995:S.peak,f.rms);const thr=S.live?Math.max(.004,S.peak*.12):S.thr;f.v=!!(f.F&&f.per>.45&&f.rms>thr);
+if(S.live){sgLive(f,S.fs);if(f.v){hist.push(f.F);if(hist.length>5)hist.shift();const m=i=>hist.map(F=>F[i]).sort((a,b)=>a-b)[hist.length>>1],F=[m(0),m(1),m(2)],Fn=F.map(v=>v/sc()),pl=place(Fn[0],Fn[1]);S.quiet=0;if(!(++S.k%3)){
+$('#lv').innerHTML=`<circle class="live" cx="${f1(pl.x)}" cy="${f1(pl.y)}" r="14"/>`;$('#flv').innerHTML=`<circle class="live" cx="${f1(fx(Fn[1]))}" cy="${f1(fy(Fn[0]))}" r="13"/>`;aim(pl.b,pl.h,pl.r,[F[0],F[1],F[2],3500*sc(),4500*sc()])}}else if(++S.quiet>20){$('#lv').innerHTML='';$('#flv').innerHTML='';hist=[]}}
+if(f.v){if(!S.seg)S.seg={fr:[],s:f.abs};S.seg.fr.push(f);S.seg.gap=0;S.seg.e=f.abs}else if(S.seg){S.seg.fr.push(f);if(++S.seg.gap>25)endSeg(S)}}
+function endSeg(S){const g=S.seg;S.seg=null;if(!g)return;g.fr.length-=g.gap||0;const vi=[];g.fr.forEach((f,i)=>{if(f.v)vi.push(i)});if(vi.length<12)return;
+const a=vi[Math.floor(vi.length*.2)],b=vi[Math.ceil(vi.length*.8)-1],mid=vi.filter(i=>i>=a&&i<=b).map(i=>g.fr[i]),md=k=>{const s=mid.map(f=>f.F[k]).sort((p,q)=>p-q);return s[s.length>>1]};
+const pad=Math.round(.06*S.fs);addTake([md(0),md(1),md(2)],S.get(g.s-pad,g.e+S.N+pad),S.fs,g.fr,[a,b+1])}
+let mic=null,live=null,lp=new Float32Array(0),lp0=0,ring=null,rw=0;
+const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+function feed(y){const R=ring.length;for(let i=0;i<y.length;i++)ring[(rw+i)%R]=y[i];rw+=y.length;const b=new Float32Array(lp.length+y.length);b.set(lp);b.set(y,lp.length);lp=b;let p=0;
+while(lp.length-p>=live.N){const f=anFrame(lp.subarray(p,p+live.N),live.fs);f.abs=lp0+p;onFrame(live,f);p+=live.H}lp=lp.slice(p);lp0+=p}
+function ringGet(a,b){const R=ring.length;a=Math.max(a,rw-R,0);b=Math.min(b,rw);const o=new Float32Array(Math.max(0,b-a));for(let i=a;i<b;i++)o[i-a]=ring[i%R];return o}
+function stopMic(){if(!mic)return;mic.st.getTracks().forEach(t=>t.stop());try{mic.src.disconnect();mic.tp.disconnect()}catch(e){}mic=null;if(live&&live.seg)endSeg(live);$('#lv').innerHTML='';$('#flv').innerHTML='';const b=$('#listen');b.textContent='Start listening';b.classList.remove('on');rmsg('Stopped. Your takes stay on the charts until you clear them.')}
+$('#listen').addEventListener('click',async()=>{if(mic){stopMic();return}if(!wake())return;const md=navigator.mediaDevices;
+const blocked=()=>rmsg(inFrame?'The microphone is blocked inside this view. Open the public copy at claptar.github.io/pronunciation-map to listen live, or upload a recording here.':'The browser did not allow the microphone. Allow microphone access for this page and try again, or upload a recording.');
+if(!md||!md.getUserMedia){blocked();return}
+try{const st=await md.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});await readyP;if(eng!=='worklet'){st.getTracks().forEach(t=>t.stop());rmsg('Live listening needs a newer browser. Upload a recording instead.');return}
+const src=ac.createMediaStreamSource(st),tp=new AudioWorkletNode(ac,'tap',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]}),z=ac.createGain();z.gain.value=0;src.connect(tp);tp.connect(z);z.connect(ac.destination);
+const d=decim(ac.sampleRate);ring=new Float32Array(Math.round(d.fs*20));rw=0;lp=new Float32Array(0);lp0=0;live=stream(d.fs,true,ringGet);tp.port.onmessage=e=>feed(d.push(e.data));
+mic={st,src,tp};sgInit();const b=$('#listen');b.textContent='Stop listening';b.classList.add('on');$('#sgcap').textContent='Live spectrogram, 0 to 5 kHz. Dots: F1 (pink), F2 (teal), F3 (grey).';
+rmsg(selV&&selV.m?`Listening. Say ${selV.k} (for example in "${selV.w?selV.w.split(', ')[0]:selV.k}"), then pause.`:'Listening. Say a vowel or a word, then pause.')}catch(e){blocked()}});
+$('#upl').addEventListener('change',async e=>{const fl=e.target.files&&e.target.files[0];e.target.value='';if(!fl)return;if(!wake())return;rmsg('Reading '+fl.name+'…');
+try{const ab=await ac.decodeAudioData(await fl.arrayBuffer()),ch=ab.getChannelData(0).subarray(0,Math.round(ab.sampleRate*90)),d=decim(ab.sampleRate),y=d.push(ch),S=stream(d.fs,false,(a,b)=>y.slice(Math.max(0,a),Math.min(y.length,b))),fr=[];
+for(let p=0;p+S.N<=y.length;p+=S.H){const f=anFrame(y.subarray(p,p+S.N),d.fs);f.abs=p;fr.push(f)}let mx=0;fr.forEach(f=>{if(f.rms>mx)mx=f.rms});S.thr=mx*.12;const n0=takes.length,t0=tn;fr.forEach(f=>onFrame(S,f));endSeg(S);
+const n=tn-t0;rmsg(n?`Found ${n} voiced stretch${n>1?'es':''} in ${fl.name}; each is a numbered dot.`:`No clear vowels found in ${fl.name}.`);if(!n){sgShow(fr,d.fs);$('#sgcap').textContent='Whole recording, 0 to 5 kHz.'}}
+catch(err){rmsg('This browser could not read that file. Try MP3, M4A or WAV.')}});
+$('#clr').addEventListener('click',()=>{takes=[];curT=-1;drawTakes();sgInit();$('#sgcap').textContent='Spectrogram, 0 to 5 kHz. Dots: F1 (pink), F2 (teal), F3 (grey).'});
+$('#takes').addEventListener('click',e=>{const r=e.target.closest('.tk2');if(!r)return;const j=+r.dataset.j,a=e.target.closest('button')?.dataset.a;if(a==='del'){takes.splice(j,1);curT=Math.min(curT,takes.length-1);drawTakes();return}selTake(j,a==='play')});
+new ResizeObserver(()=>{if(curT>=0&&takes[curT]){const t=takes[curT];sgShow(t.fr,t.fs,t.mk)}else if(!mic)sgInit()}).observe(sg);
 
 let tourT=[];const tb=$('#tour');
 function stopTour(){tourT.forEach(clearTimeout);tourT=[];tb.textContent='Play all RP vowels'}

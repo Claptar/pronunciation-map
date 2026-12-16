@@ -11,6 +11,7 @@ An interactive vowel chart for British English (RP), with Russian vowels on top,
 - **Mouth view.** A side view of the mouth shows the tongue, jaw and lips for the current point. The chart is projected into the mouth as a purple area, with a dot at the highest point of the tongue.
 - **Measured view.** A second chart plots the same vowels by their first two formants (F1 and F2), using published measurements. Rounded vowels show where they would land with spread lips.
 - **Real words.** Example words can be played in a British text-to-speech voice, if the device has one.
+- **Your own voice.** Press Start listening and say a vowel or a word: a live dot follows your voice on both charts and the mouth view, and each utterance becomes a numbered take with its spectrogram, its measured F1 and F2, and feedback against the vowel you picked as the target. You can also upload a recording (a voice message works); each word becomes a take. Audio is analysed in the browser and never uploaded.
 
 ## Sources
 
@@ -23,6 +24,10 @@ Chart positions are approximate; real speakers vary. Schwa (ə) has no measured 
 ## How the sound is made
 
 `synth.js` is a small formant synthesizer in the style of Dennis Klatt's: a modelled vocal-fold pulse (with natural pitch drift and breathiness) passed through five resonators, run as a Web Audio `AudioWorklet`. Points between the measured vowels use a model fitted to the measurements above.
+
+## How your voice is measured
+
+The recording is downsampled to about 11 kHz and cut into 30 ms frames every 10 ms. Each frame gets an order-12 LPC fit; the formants are the angles of the LPC polynomial's roots, kept when their bandwidth is under 600 Hz. A take's value is the median over the middle 60% of its voiced frames. Its spot on the vowel chart is interpolated from the reference vowels nearest to it in (log F1, log F2).
 
 ## Running it locally
 
