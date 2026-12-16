@@ -114,7 +114,7 @@ button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:
 <label class="rng" for="rnd">Lip rounding <input type="range" id="rnd" min="0" max="100" step="5" value="0"> <span id="rndv" style="min-width:3.5em">0%</span></label>
 <button id="tour" type="button">Play all RP vowels</button>
 </div>
-<div id="snd">Sound starts on your first click. Length and rounding apply to points you place yourself; the vowel symbols use their own. "In a word" adds h before and d after each vowel, the way phoneticians record them: heed, hid, head, had…</div>
+<div id="snd">Sound starts on your first click. The lip rounding slider starts at the selected vowel's own rounding: drag it to hear the same tongue position with spread or rounded lips (try ɒ). Length applies to points you place yourself. "In a word" adds h before and d after each vowel, the way phoneticians record them: heed, hid, head, had…</div>
 </div>
 
 <section class="side" aria-label="Mouth and sound">
@@ -310,9 +310,9 @@ function tick(){let d=0;for(const p of['b','h','r']){st[p]+=(aimS[p]-st[p])*(RM?
 let voice='low';
 const sc=()=>voice==='high'?1.15:1;
 const BW=[80,100,160,300,450];
-const F2of=(b,h,r)=>(2465.1-965.4*h-1538.8*b+694.5*h*b+351.6*b*b)*(1-r*(.121+.38*b));
+const F2of=(b,h,r)=>(2465.1-965.4*h-1538.8*b+694.5*h*b+351.6*b*b)*(1-r*(.2+.3*b));
 const vF=v=>{const F=form(v.b,v.h,v.r);if(v.m){F[0]=v.m[0]*sc();F[1]=v.m[1]*sc()}return F};
-function form(b,h,r){const F1=(241.4+635.5*h+70.7*b-307.6*h*b)*(1-.015*r),F2=Math.max(F2of(b,h,r),F1+200),F3=(2500+500*(1-b)*(1-h))*(1-.08*r);return[F1,F2,F3,3500,4500].map(f=>f*sc())}
+function form(b,h,r){const F1=(241.4+635.5*h+70.7*b-307.6*h*b)*(1-.015*r),F2=Math.max(F2of(b,h,r),F1+200),F3=Math.max((2500+500*(1-b)*(1-h))*(1-r*(.08+.2*(1-b))),F2+250);return[F1,F2,F3,3500,4500].map(f=>f*sc())}
 const spec=$('#spec');
 function drawSpec(F){
 const x0=12,x1=292,y0=10,y1=100,fm=4000,B=BW.map(b=>b*sc()),L=[];let mx=-1e9;
@@ -380,13 +380,13 @@ let hs=null;
 function holdStart(p,fr,minDur){if(!wake())return;const h={p,fr,minDur,on:false,end:false};hs=h;
 readyP.then(()=>{if(hs!==h)return;h.on=true;
 if(eng==='worklet'){const t0=ac.currentTime+.03,E=[],o=onsetEv(E,t0,p,fr);if(o.sF!==o.F)E.push({at:o.vs+.02,set:{F:o.F},tau:{F:.08}});E.push({at:o.vs+.12,set:{f0:o.F0*.9},tau:{f0:1.2}});node.port.postMessage({clear:1,events:E});h.vs=o.vs;h.F=o.F}
-else h.v=bStart(form(p.b,p.h,p.r));
+else h.v=bStart(vF(p));
 if(h.end)holdEnd()})}
-function holdMove(p){const h=hs;if(!h||!h.on||h.end)return;const F=form(p.b,p.h,p.r);
+function holdMove(p){const h=hs;if(!h||!h.on||h.end)return;const F=vF(p);
 if(eng==='worklet'){node.port.postMessage({events:[{at:0,set:{F},tau:{F:.035}}]});h.F=F}else bGlide(h.v,F)}
 function holdEnd(){const h=hs;if(!h)return;h.end=true;if(!h.on)return;hs=null;
 if(eng==='worklet'){const E=[];offEv(E,Math.max(ac.currentTime+.01,h.vs+h.minDur),h.F,h.fr);node.port.postMessage({events:E})}else bRel(h.v,h.minDur)}
-function sayV(p,fr,d){if(!wake())return;hs=null;readyP.then(()=>{if(eng==='worklet')wUtter(p,fr,d);else bRel(bStart(form(p.b,p.h,p.r)),d+.05)})}
+function sayV(p,fr,d){if(!wake())return;hs=null;readyP.then(()=>{if(eng==='worklet')wUtter(p,fr,d);else bRel(bStart(vF(p)),d+.05)})}
 const HVD={'iː':'heed','ɪ':'hid','e':'head','æ':'had','ʌ':'hud','ɑː':'hard','ɒ':'hod','ɔː':'hoard','ʊ':'hood','uː':'who’d','ɜː':'heard','ə':'about'};
 const hasTTS='speechSynthesis' in window;let gb=null;
 const vnote=()=>gb?'British voice on this device: '+gb.name:'No British voice found on this device, so your default English voice speaks.';
@@ -411,7 +411,8 @@ g.innerHTML=`<line x1="${f1(bx)}" y1="${f1(by)}" x2="${f1(ax)}" y2="${f1(ay)}" c
 
 const info=$('#info');
 const row=(l,t)=>t?`<div class="row"><span class="k">${l}</span><span>${t}</span></div>`:'';
-function showVowel(k){const v=ALL[k];
+let selV=null;
+function showVowel(k){const v=ALL[k];selV=v;$('#rnd').value=Math.round(v.r*100);$('#rndv').textContent=$('#rnd').value+'%';
 document.querySelectorAll('.pt').forEach(g=>g.classList.toggle('sel',g.dataset.k===k));
 arrows.forEach(p=>{const on=v.t==='ru'?p.dataset.a===k:p.dataset.b===k;p.classList.toggle('on',on);p.classList.toggle('off',!on)});
 if(v.t==='ru'){info.innerHTML=`<div class="hd"><span class="sy" style="color:var(--ru)">${k}</span><span class="k">Russian stressed vowel</span></div>`+row('Splits into',v.s)+row('How it is made',v.how)}
@@ -419,14 +420,18 @@ else{info.innerHTML=`<div class="hd"><span class="sy">${k}</span><span>${v.set}:
 $('#dot').innerHTML='';$('#fdot').innerHTML='';ghost(v);aim(v.b,v.h,v.r,vF(v))}
 function near(list,x,y){let best=null,bd=1e9;list.forEach(v=>{const[p,q]=pos(v.b,v.h),d=Math.hypot(p-x,q-y);if(d<bd){bd=d;best=v}});return best}
 let free=null;
-function setFree(b,h){const r=+$('#rnd').value/100,[x,y]=pos(b,h),FF=fL(b,h,r);free={b,h};$('#fgh').innerHTML='';
-$('#fdot').innerHTML=`<circle cx="${f1(fx(FF[1]))}" cy="${f1(fy(FF[0]))}" r="8" style="fill:var(--ink);stroke:var(--bg)" stroke-width="3"/>`;
+function setFree(b,h,base){const r=+$('#rnd').value/100,[x,y]=pos(b,h),FF=fL(b,h,r);let mm=null;
+if(base&&base.m){const B=fL(b,h,base.r);mm=[base.m[0]*FF[0]/B[0],base.m[1]*FF[1]/B[1]]}
+free={b,h,base};selV=null;$('#fgh').innerHTML='';const D=mm||FF;
+$('#fdot').innerHTML=`<circle cx="${f1(fx(D[1]))}" cy="${f1(fy(D[0]))}" r="8" style="fill:var(--ink);stroke:var(--bg)" stroke-width="3"/>`;
 document.querySelectorAll('.pt').forEach(g=>g.classList.remove('sel'));
 arrows.forEach(p=>{p.classList.remove('on');p.classList.remove('off')});
 $('#dot').innerHTML=`<circle cx="${f1(x)}" cy="${f1(y)}" r="9" style="fill:var(--ink);stroke:var(--bg)" stroke-width="3"/>`;
 const n=near(RP,x,y),m=near(RU,x,y);
-info.innerHTML=`<div class="hd"><span class="sy">Your point</span><span class="k">drag to glide; change lip rounding with the slider</span></div>`+row('Nearest RP vowel',`${n.k} (${n.w})`)+row('Nearest Russian vowel',m.k)+row('Lips',r>=.5?'rounded':r>0?'slightly rounded':'spread or neutral');
-aim(b,h,r);return{b,h,r}}
+const lips=(r>=.5?'rounded':r>0?'slightly rounded':'spread or neutral')+` (${Math.round(r*100)}%)`;
+if(base)info.innerHTML=`<div class="hd"><span class="sy">${base.k}</span><span class="k">same tongue, your lip rounding</span></div>`+row('Lips',lips+`; its usual rounding is ${Math.round(base.r*100)}%`)+row('Listen for',base.r>0?'With less rounding the vowel brightens and drifts towards the unrounded vowels in front of it.':'With more rounding the vowel darkens, as if moving back.');
+else info.innerHTML=`<div class="hd"><span class="sy">Your point</span><span class="k">drag to glide; change lip rounding with the slider</span></div>`+row('Nearest RP vowel',`${n.k} (${n.w})`)+row('Nearest Russian vowel',m.k)+row('Lips',lips);
+const P={b,h,r,m:mm};aim(b,h,r,vF(P));return P}
 
 const chart=$('#chart'),trail=$('#trail');
 let drag=false,tp=[];
@@ -447,7 +452,13 @@ $('#tRP').addEventListener('change',e=>vis('.un,.ro',e.target.checked));
 $('#tRU').addEventListener('change',e=>vis('.ru',e.target.checked));
 $('#tAR').addEventListener('change',e=>{ar.style.display=e.target.checked?'':'none'});
 document.querySelectorAll('input[name=vo]').forEach(i=>i.addEventListener('change',()=>{voice=$('#vHigh').checked?'high':'low';drawSpec(form(aimS.b,aimS.h,aimS.r))}));
-$('#rnd').addEventListener('input',e=>{$('#rndv').textContent=e.target.value+'%';if(free&&!document.querySelector('.pt.sel'))setFree(free.b,free.h)});
+const rnd=$('#rnd');let rh=false;
+const rTarget=()=>selV?setFree(selV.b,selV.h,selV):free?setFree(free.b,free.h,free.base):null;
+rnd.addEventListener('input',()=>{$('#rndv').textContent=rnd.value+'%';const q=rTarget();if(q&&rh)holdMove(q)});
+rnd.addEventListener('pointerdown',()=>{stopTour();const q=rTarget();if(q){rh=true;holdStart(q,'alone',.3)}});
+const rEnd=()=>{if(rh){rh=false;holdEnd()}};
+rnd.addEventListener('pointerup',rEnd);rnd.addEventListener('pointercancel',rEnd);window.addEventListener('pointerup',rEnd);
+rnd.addEventListener('keyup',e=>{if(/^(Arrow|Page|Home|End)/.test(e.key)){const q=rTarget();if(q)sayV(q,'alone',.35)}});
 
 let tourT=[];const tb=$('#tour');
 function stopTour(){tourT.forEach(clearTimeout);tourT=[];tb.textContent='Play all RP vowels'}
