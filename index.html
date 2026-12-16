@@ -49,6 +49,7 @@ button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:
 .tk2.cur{background:var(--band)}
 .tk2 b{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);align-items:center;justify-content:center;font-size:13px}
 .tk2 .co{grid-column:2/4;color:var(--mut);font-size:13px}
+.tk2 select{font:inherit;font-size:14px;min-height:36px;margin:0 4px;padding:0 6px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
 .tk2 button{min-height:40px;padding:0 12px;font-size:14px;background:transparent;color:var(--ink);border-color:var(--line)}
 .you{cursor:pointer}.you circle{fill:var(--ink);stroke:var(--bg);stroke-width:2}.you text{fill:var(--bg);font-size:13px;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .you.cur circle{stroke:var(--ru);stroke-width:3}
@@ -180,7 +181,7 @@ button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:
 <label class="up"><input type="file" id="upl" accept="audio/*,.ogg,.oga,.opus,.m4a,.mp3,.wav,.webm"><span>Upload a recording</span></label>
 <button id="clr" type="button" class="ghostb">Clear</button>
 </div>
-<p id="rmsg" class="cap">Click a target vowel on the chart, press Start listening and say it. Each time you pause, what you said becomes a numbered dot on both charts. You can also upload a recording, such as a voice message: each word becomes a dot. Recordings never leave your browser.</p>
+<p id="rmsg" class="cap">Click a target vowel on the chart, press Start listening and say it. Each time you pause, what you said becomes a numbered dot on both charts. You can also upload a recording, such as a voice message: each word becomes a dot, and you choose what you meant for each. Recordings never leave your browser.</p>
 <div id="takes"></div>
 </div>
 <div>
@@ -517,8 +518,9 @@ let per=0;const l0=Math.floor(fs/400),l1=Math.ceil(fs/70);for(let l=l0;l<=l1&&l<
 const res={rms,col,per,F:null};if(rms<1e-4)return res;
 const p=12,r=new Float64Array(p+1);for(let l=0;l<=p;l++){let s=0;for(let n=0;n+l<N;n++)s+=w[n]*w[n+l];r[l]=s}r[0]*=1.0001;
 const a=lpc(r,p);if(!a)return res;const[zr,zi]=roots(a),fm=[];
-for(let i=0;i<p;i++){if(zi[i]<=0)continue;const m=Math.hypot(zr[i],zi[i]),f=Math.atan2(zi[i],zr[i])*fs/(2*Math.PI),bw=-Math.log(m)*fs/Math.PI;if(f>180&&f<fs/2-250&&bw<600)fm.push(f)}
-fm.sort((u,v)=>u-v);const F1=fm.find(f=>f<1100);if(F1){const F2=fm.find(f=>f>F1+150&&f<3200);if(F2){const F3=fm.find(f=>f>F2+150);res.F=[F1,F2,F3||F2+800]}}return res}
+for(let i=0;i<p;i++){if(zi[i]<=0)continue;const m=Math.hypot(zr[i],zi[i]),f=Math.atan2(zi[i],zr[i])*fs/(2*Math.PI),bw=-Math.log(m)*fs/Math.PI;if(f>180&&f<fs/2-250&&bw<700){let er=0,ei=0;const w0=2*Math.PI*f/fs;for(let k=0;k<=p;k++){er+=a[k]*Math.cos(w0*k);ei-=a[k]*Math.sin(w0*k)}fm.push({f,bw,amp:-10*Math.log10(er*er+ei*ei)})}}
+fm.sort((u,v)=>u.f-v.f);const c1=fm.find(c=>c.f<1100&&c.bw<600);if(c1){const rest=fm.filter(c=>c.f>c1.f+150&&c.f<3500),low=rest.find(c=>c.f<1400&&c.bw<600&&(c1.amp-c.amp<15||(c1.amp-c.amp<22&&c.bw<250))),c2=low||rest.find(c=>c.f>=1400&&c.bw<600);
+if(c2){const c3=rest.find(c=>c.f>c2.f+150);res.F=[c1.f,c2.f,c3?c3.f:c2.f+800]}}return res}
 const REFV=RP.concat(RU).filter(v=>v.m);
 function place(F1,F2){let sw=0,sx=0,sy=0,sb=0,sh=0,sr=0,best=null,bd=1e9;for(const v of REFV){const d=Math.hypot(Math.log(F2/v.m[1]),1.4*Math.log(F1/v.m[0]));if(d<bd){bd=d;best=v}const w=1/(d*d+1e-4),[x,y]=pos(v.b,v.h);sw+=w;sx+=w*x;sy+=w*y;sb+=w*v.b;sh+=w*v.h;sr+=w*v.r}return{x:sx/sw,y:sy/sw,b:sb/sw,h:sh/sw,r:sr/sw,near:best}}
 const sg=$('#sg'),rmsg=t=>{$('#rmsg').textContent=t};let sgc=null,sgw=0,sgh=0,inkC=[0,0,0],bgC=[255,255,255],f2C='#0b7566',f3C='#888',dbTop=-1e9;
@@ -539,19 +541,21 @@ const s=o.join('; '),cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
 return(t.pl.near!==v?`Sounds closer to ${t.pl.near.k} than to ${v.k}. `:'')+`Against ${v.k}: F1 ${pc(d1)}, F2 ${pc(d2)}. `+(s?cap(s)+'.':'On target.')}
 function drawTakes(){$('#you').innerHTML=takes.map((t,j)=>`<g class="you${j===curT?' cur':''}" data-j="${j}"><circle cx="${f1(t.pl.x)}" cy="${f1(t.pl.y)}" r="${j===curT?13:11}"/><text x="${f1(t.pl.x)}" y="${f1(t.pl.y)}">${t.i}</text></g>`).join('');
 $('#fyou').innerHTML=takes.map((t,j)=>`<g class="you${j===curT?' cur':''}" data-j="${j}"><circle cx="${f1(fx(t.Fn[1]))}" cy="${f1(fy(t.Fn[0]))}" r="${j===curT?12:10}"/><text x="${f1(fx(t.Fn[1]))}" y="${f1(fy(t.Fn[0]))}">${t.i}</text></g>`).join('');
-$('#takes').innerHTML=takes.map((t,j)=>`<div class="tk2${j===curT?' cur':''}" data-j="${j}"><b>${t.i}</b><span>${t.target?'Target '+t.target.k+' · ':''}lands near ${t.pl.near.k} · F1 ${Math.round(t.F[0])}, F2 ${Math.round(t.F[1])} Hz</span><span><button type="button" data-a="play" aria-label="Play take ${t.i}">Play</button> <button type="button" data-a="del" aria-label="Remove take ${t.i}">×</button></span>${t.co?`<span class="co">${t.co}</span>`:''}</div>`).join('')}
+const opts=t=>'<option value="">choose…</option>'+[['RP',RP],['Russian',RU]].map(([l,L])=>`<optgroup label="${l}">`+L.filter(v=>v.m).map(v=>`<option value="${v.k}"${t.target===v?' selected':''}>${v.k}</option>`).join('')+'</optgroup>').join('');
+$('#takes').innerHTML=takes.map((t,j)=>`<div class="tk2${j===curT?' cur':''}" data-j="${j}"><b>${t.i}</b><span>Lands near ${t.pl.near.k} · F1 ${Math.round(t.F[0])}, F2 ${Math.round(t.F[1])} Hz</span><span><button type="button" data-a="play" aria-label="Play take ${t.i}">Play</button> <button type="button" data-a="del" aria-label="Remove take ${t.i}">×</button></span><span class="co"><label>I meant <select aria-label="Vowel you meant in take ${t.i}">${opts(t)}</select></label>${t.co?' '+t.co:''}</span></div>`).join('')}
 function selTake(j,play){const t=takes[j];if(!t)return;curT=j;drawTakes();sgShow(t.fr,t.fs,t.mk);aim(t.pl.b,t.pl.h,t.pl.r,[t.F[0],t.F[1],t.F[2],3500*sc(),4500*sc()]);
 $('#sgcap').textContent=`Take ${t.i}: spectrogram 0 to 5 kHz. Dots: F1 (pink), F2 (teal), F3 (grey). The two red lines mark the stretch that was measured.`;if(play)playTake(t)}
 function playTake(t){if(!wake())return;try{const b=ac.createBuffer(1,t.s.length,t.fs);b.copyToChannel(t.s,0);const s=ac.createBufferSource();s.buffer=b;const g=ac.createGain();g.gain.value=1.4;s.connect(g);g.connect(ac.destination);s.start()}catch(e){}}
-function addTake(F,s,fs,fr,mk){const Fn=F.map(f=>f/sc()),pl=place(Fn[0],Fn[1]),t={i:++tn,F,Fn,pl,s,fs,fr,mk,target:selV&&selV.m?selV:null};t.co=coach(t);takes.push(t);if(takes.length>12)takes.shift();if(mic){curT=takes.length-1;drawTakes()}else selTake(takes.length-1,false)}
-function stream(fs,live,get){return{fs,live,get,N:Math.round(.03*fs),H:Math.round(.01*fs),seg:null,peak:0,quiet:0,k:0}}
+function addTake(F,s,fs,fr,mk,lv){const Fn=F.map(f=>f/sc()),pl=place(Fn[0],Fn[1]),t={i:++tn,F,Fn,pl,s,fs,fr,mk,target:lv&&selV&&selV.m?selV:null};t.co=coach(t);takes.push(t);if(takes.length>12)takes.shift();if(mic){curT=takes.length-1;drawTakes()}else selTake(takes.length-1,false)}
+function stream(fs,live,get){return{fs,live,get,N:Math.round(.03*fs),H:Math.round(.01*fs),seg:null,peak:0,quiet:0,k:0,out:0}}
 function onFrame(S,f){S.peak=Math.max(S.live?S.peak*.9995:S.peak,f.rms);const thr=S.live?Math.max(.004,S.peak*.12):S.thr;f.v=!!(f.F&&f.per>.45&&f.rms>thr);
-if(S.live){sgLive(f,S.fs);if(f.v){hist.push(f.F);if(hist.length>5)hist.shift();const m=i=>hist.map(F=>F[i]).sort((a,b)=>a-b)[hist.length>>1],F=[m(0),m(1),m(2)],Fn=F.map(v=>v/sc()),pl=place(Fn[0],Fn[1]);S.quiet=0;if(!(++S.k%3)){
+if(S.live){sgLive(f,S.fs);if(f.v&&hist.length>=3){const md=i=>hist.map(F=>F[i]).sort((a,b)=>a-b)[hist.length>>1];if(Math.abs(f.F[0]/md(0)-1)>.35||Math.abs(f.F[1]/md(1)-1)>.35){if(++S.out<5)f.v=false;else{hist=[];S.out=0}}else S.out=0}
+if(f.v){hist.push(f.F);if(hist.length>7)hist.shift();const m=i=>hist.map(F=>F[i]).sort((a,b)=>a-b)[hist.length>>1],F=[m(0),m(1),m(2)],Fn=F.map(v=>v/sc()),pl=place(Fn[0],Fn[1]);S.quiet=0;if(!(++S.k%3)){
 $('#lv').innerHTML=`<circle class="live" cx="${f1(pl.x)}" cy="${f1(pl.y)}" r="14"/>`;$('#flv').innerHTML=`<circle class="live" cx="${f1(fx(Fn[1]))}" cy="${f1(fy(Fn[0]))}" r="13"/>`;aim(pl.b,pl.h,pl.r,[F[0],F[1],F[2],3500*sc(),4500*sc()])}}else if(++S.quiet>20){$('#lv').innerHTML='';$('#flv').innerHTML='';hist=[]}}
 if(f.v){if(!S.seg)S.seg={fr:[],s:f.abs};S.seg.fr.push(f);S.seg.gap=0;S.seg.e=f.abs}else if(S.seg){S.seg.fr.push(f);if(++S.seg.gap>25)endSeg(S)}}
 function endSeg(S){const g=S.seg;S.seg=null;if(!g)return;g.fr.length-=g.gap||0;const vi=[];g.fr.forEach((f,i)=>{if(f.v)vi.push(i)});if(vi.length<12)return;
 const a=vi[Math.floor(vi.length*.2)],b=vi[Math.ceil(vi.length*.8)-1],mid=vi.filter(i=>i>=a&&i<=b).map(i=>g.fr[i]),md=k=>{const s=mid.map(f=>f.F[k]).sort((p,q)=>p-q);return s[s.length>>1]};
-const pad=Math.round(.06*S.fs);addTake([md(0),md(1),md(2)],S.get(g.s-pad,g.e+S.N+pad),S.fs,g.fr,[a,b+1])}
+const pad=Math.round(.06*S.fs);addTake([md(0),md(1),md(2)],S.get(g.s-pad,g.e+S.N+pad),S.fs,g.fr,[a,b+1],S.live)}
 let mic=null,live=null,lp=new Float32Array(0),lp0=0,ring=null,rw=0;
 const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 function feed(y){const R=ring.length;for(let i=0;i<y.length;i++)ring[(rw+i)%R]=y[i];rw+=y.length;const b=new Float32Array(lp.length+y.length);b.set(lp);b.set(y,lp.length);lp=b;let p=0;
@@ -580,7 +584,8 @@ for(let p=0;p+S.N<=y.length;p+=S.H){const f=anFrame(y.subarray(p,p+S.N),d.fs);f.
 const n=tn-t0;rmsg(n?`Found ${n} voiced stretch${n>1?'es':''} in ${fl.name}; each is a numbered dot.`:`No clear vowels found in ${fl.name}.`);if(!n){sgShow(fr,d.fs);$('#sgcap').textContent='Whole recording, 0 to 5 kHz.'}}
 catch(err){rmsg('This browser could not read that file. Try MP3, M4A or WAV.')}});
 $('#clr').addEventListener('click',()=>{takes=[];curT=-1;drawTakes();sgInit();$('#sgcap').textContent='Spectrogram, 0 to 5 kHz. Dots: F1 (pink), F2 (teal), F3 (grey).'});
-$('#takes').addEventListener('click',e=>{const r=e.target.closest('.tk2');if(!r)return;const j=+r.dataset.j,a=e.target.closest('button')?.dataset.a;if(a==='del'){takes.splice(j,1);curT=Math.min(curT,takes.length-1);drawTakes();return}selTake(j,a==='play')});
+$('#takes').addEventListener('change',e=>{const sl=e.target.closest('select');if(!sl)return;const t=takes[+sl.closest('.tk2').dataset.j];if(!t)return;t.target=ALL[sl.value]||null;t.co=coach(t);drawTakes()});
+$('#takes').addEventListener('click',e=>{if(e.target.closest('select,label'))return;const r=e.target.closest('.tk2');if(!r)return;const j=+r.dataset.j,a=e.target.closest('button')?.dataset.a;if(a==='del'){takes.splice(j,1);curT=Math.min(curT,takes.length-1);drawTakes();return}selTake(j,a==='play')});
 new ResizeObserver(()=>{if(curT>=0&&takes[curT]){const t=takes[curT];sgShow(t.fr,t.fs,t.mk)}else if(!mic)sgInit()}).observe(sg);
 
 let tourT=[];const tb=$('#tour');

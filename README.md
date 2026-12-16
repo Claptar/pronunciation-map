@@ -27,7 +27,7 @@ Chart positions are approximate; real speakers vary. Schwa (ə) has no measured 
 
 ## How your voice is measured
 
-The recording is downsampled to about 11 kHz and cut into 30 ms frames every 10 ms. Each frame gets an order-12 LPC fit; the formants are the angles of the LPC polynomial's roots, kept when their bandwidth is under 600 Hz. A take's value is the median over the middle 60% of its voiced frames. Its spot on the vowel chart is interpolated from the reference vowels nearest to it in (log F1, log F2).
+The recording is downsampled to about 11 kHz and cut into 30 ms frames every 10 ms. Each frame gets an order-12 LPC fit; the formants are the angles of the LPC polynomial's roots. A candidate below 1400 Hz only counts as F2 if it is sharp and within about 15 dB of F1, so broad, weak resonances near F1 (common at vowel onsets) are not mistaken for F2. A take's value is the median over the middle 60% of its voiced frames. Its spot on the vowel chart is interpolated from the reference vowels nearest to it in (log F1, log F2).
 
 ## Running it locally
 
