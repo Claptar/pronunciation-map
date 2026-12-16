@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vowel space explorer</title>
+<meta name="claude:search" content="An interactive vowel chart for English (RP) with Russian vowels overlaid and arrows showing how each Russian vowel splits into English ones. Click any point on the chart to hear a synthesized vowel at that tongue position, alone or inside an h_d word, or drag to glide between vowels; example words can be played in a British text-to-speech voice. A side view of the mouth, a lip shape and a formant spectrum update as you move. Also known as an IPA vowel trapezoid, vowel quadrilateral or formant synthesizer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#140a17);--ink:light-dark(#24112a,#f4eaf3);--mut:light-dark(#6e5a72,#bba8be);--line:light-dark(#eadfe8,#3a2840);--band:light-dark(#fbeef3,#1f1023);--ru:light-dark(#d93a19,#ff7350);--ruf:light-dark(#ffe6de,#4a1a10);--un:light-dark(#5b2d91,#cdaef7);--unf:light-dark(#efe5fb,#2d1846);--ro:light-dark(#0b7566,#5fd6c2);--rof:light-dark(#dcf3ee,#0e3a33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,4vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:800;margin:0}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.15;font-weight:800;margin:0 0 12px}
+p{margin:0 0 10px;max-width:68ch}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+:focus-visible{outline:3px solid var(--ru);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band" style="background:#3b1442;color:#fff;padding-block:clamp(20px,3vw,36px)">
+<div class="wrap">
+<h1>Vowel space explorer</h1>
+<p style="margin-top:10px;color:#f3d9e6">RP English vowels with your Russian vowels on top. Click anywhere on the chart to hear the vowel at that spot; press and drag to glide between them.</p>
+</div>
+</header>
+
+<style>
+.grid{display:grid;gap:14px 24px;grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "chart" "side" "info"}
+.top{grid-area:top}.cht{grid-area:chart}.side{grid-area:side;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}.inf{grid-area:info}
+@media(min-width:520px){.grid{grid-template-columns:minmax(130px,30%) minmax(0,560px);grid-template-areas:"top top" "side chart" "info info";justify-content:start}.side{display:block}}
+@media(min-width:1000px){.grid{grid-template-columns:250px minmax(0,560px) minmax(0,1fr);grid-template-areas:"top top top" "side chart info"}#info .row{grid-template-columns:minmax(0,1fr)!important;gap:0!important}}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px 8px;align-items:center;margin-bottom:6px}
+.pill{position:relative;display:inline-flex}
+.pill input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.pill span{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);font-size:15px}
+.pill input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pill input:focus-visible+span{outline:3px solid var(--ru);outline-offset:2px}
+.rng{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
+.rng input{width:130px;accent-color:var(--ro)}
+.sep{width:1px;height:28px;background:var(--line);margin:0 4px}
+#snd{font-size:14px;color:var(--mut);margin:2px 0 8px}
+.axl{display:flex;justify-content:space-between;color:var(--mut);font-size:14px;padding:0 3.5% 0 16.5%}
+#chart,.axl{max-width:600px}
+.axs{font-size:12px;fill:var(--mut)}
+.reg{fill:var(--un);fill-opacity:.16;stroke:var(--un);stroke-width:1.2}
+.pk{fill:var(--un);stroke:var(--bg);stroke-width:1.5}
+.fl{font-size:16px;font-weight:700;fill:var(--un)}
+.cap{font-size:13px;color:var(--mut);margin:2px 0 6px}
+#chart{width:100%;height:auto;display:block;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.frame{fill:none;stroke:var(--mut);stroke-width:1}
+.gl{fill:none;stroke:var(--line);stroke-width:1.5;stroke-dasharray:4 6}
+.ax{fill:var(--mut);font-size:15px}
+.pt{cursor:pointer}
+.pt text{font-size:18px;font-weight:600;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.un circle{fill:var(--unf);stroke:var(--un);stroke-width:1.5}.un text{fill:var(--un)}
+.ro circle{fill:var(--rof);stroke:var(--ro);stroke-width:1.5}.ro text{fill:var(--ro)}
+.ru rect{fill:var(--ruf);stroke:var(--ru);stroke-width:1.5}.ru text{fill:var(--ru)}
+.pt.sel circle,.pt.sel rect{stroke-width:4}
+.pt:focus{outline:none}.pt:focus-visible circle,.pt:focus-visible rect{stroke-width:4;stroke-dasharray:4 3}
+.arw{fill:none;stroke:var(--ru);stroke-width:2;stroke-linecap:round;opacity:.5;transition:opacity .2s}
+.arw.trap{stroke-dasharray:5 5;opacity:0}
+.arw.on{opacity:1;stroke-width:3}.arw.off{opacity:.1}.arw.trap.on{opacity:1}
+.lg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mut);margin:6px 0 14px}
+.lg i{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px;border-radius:50%}
+#info{min-height:180px}
+#info .hd{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-bottom:6px}
+#info .sy{font-size:34px;font-weight:800;line-height:1.1}
+#info .row{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;padding:7px 0;border-top:1px solid var(--line)}
+@media(max-width:560px){#info .row{grid-template-columns:minmax(0,1fr);gap:0}}
+.k{color:var(--mut)}
+#mouth{width:100%;max-width:340px;display:block;margin:0 auto}
+.ml{font-size:13px;fill:var(--mut)}
+.wall{fill:none;stroke:var(--mut);stroke-width:3;stroke-linecap:round}
+.tooth{fill:#fff;stroke:var(--mut);stroke-width:1}
+.lip{fill:#f4c0d1;stroke:#993556;stroke-width:1}
+#spec{width:100%;display:block;margin-top:10px}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.read div{font-size:13px;color:var(--mut)}
+.read b{display:block;font-size:17px;font-weight:600;color:var(--ink)}
+#pars{font-size:14px;color:var(--mut);margin-top:6px}
+#info .w{background:transparent;color:var(--ink);border-color:var(--line);margin:0 6px 6px 0;padding:0 14px}
+#info .w:hover{border-color:var(--ink)}
+#info .vn{display:block;font-size:13px;color:var(--mut)}
+</style>
+<main class="band">
+<div class="wrap grid">
+
+<div class="top">
+<div class="ctrl">
+<label class="pill"><input type="checkbox" id="tRP" checked><span>RP vowels</span></label>
+<label class="pill"><input type="checkbox" id="tRU" checked><span>Russian vowels</span></label>
+<label class="pill"><input type="checkbox" id="tAR" checked><span>Arrows</span></label>
+<span class="sep"></span>
+<label class="pill"><input type="radio" name="vo" id="vLow" value="low" checked><span>Low voice</span></label>
+<label class="pill"><input type="radio" name="vo" id="vHigh" value="high"><span>High voice</span></label>
+</div>
+<div class="ctrl">
+<label class="pill"><input type="radio" name="fr" id="fAlone" value="alone" checked><span>Vowel alone</span></label>
+<label class="pill"><input type="radio" name="fr" id="fHvd" value="hvd"><span>In a word: h_d</span></label>
+<span class="sep"></span>
+<label class="pill"><input type="radio" name="ln" id="lShort" value="short"><span>Short</span></label>
+<label class="pill"><input type="radio" name="ln" id="lLong" value="long" checked><span>Long</span></label>
+</div>
+<div class="ctrl">
+<label class="rng" for="rnd">Lip rounding <input type="range" id="rnd" min="0" max="100" step="5" value="0"> <span id="rndv" style="min-width:3.5em">0%</span></label>
+<button id="tour" type="button">Play all RP vowels</button>
+</div>
+<div id="snd">Sound starts on your first click. Length and rounding apply to points you place yourself; the vowel symbols use their own. "In a word" adds h before and d after each vowel, the way phoneticians record them: heed, hid, head, had…</div>
+</div>
+
+<section class="side" aria-label="Mouth and sound">
+<svg id="mouth" viewBox="16 0 270 305" role="img" aria-label="Side view of the mouth: tongue, jaw and lips for the current vowel, with a front view of the lips">
+<text class="ml" x="70" y="16" text-anchor="middle">lips, front view</text>
+<ellipse id="mlo" cx="70" cy="48" rx="23" ry="9" class="lip"/>
+<ellipse id="mli" cx="70" cy="48" rx="15" ry="3" fill="#4b1528"/>
+<text class="ml" x="160" y="56" text-anchor="middle">palate</text>
+<path d="M262,82 C264,140 262,220 256,300" class="wall"/>
+<path d="M76,104 C86,98 92,84 110,78 C135,68 170,66 198,72 C216,76 230,88 238,106" class="wall"/>
+<path id="mtg" d="M80,140 C86,128 70,95 114,92 C148,90 221,130 221,240 L213,282 Z" fill="#ed93b1" stroke="#993556" stroke-width="1"/>
+<g id="mjb"><path d="M44,146 C44,176 62,198 104,206 C144,212 184,214 214,216" class="wall" style="stroke-width:2.5"/></g>
+<g id="mjf"><path d="M67,148 L75,148 L76,130 Q71,126 67,130 Z" class="tooth"/><ellipse id="mll" cx="51" cy="137" rx="11" ry="7" class="lip"/></g>
+<path d="M66,102 L76,102 L75,122 Q71,126 67,122 Z" class="tooth"/>
+<ellipse id="mul" cx="50" cy="112" rx="11" ry="7" class="lip"/>
+<polygon id="mreg" class="reg" points=""/>
+<circle id="mpk" cx="0" cy="0" r="4.5" class="pk"/>
+</svg>
+<p class="cap">Purple: the vowel chart projected into the mouth. The dot is the highest point of the tongue.</p>
+<svg id="spec" viewBox="0 0 300 130" role="img" aria-label="Spectral envelope of the current vowel with formant peaks"></svg>
+<div class="read" id="read"><div>F1<b>–</b></div><div>F2<b>–</b></div><div>F3<b>–</b></div></div>
+<div id="pars"></div>
+</section>
+
+<section class="cht" aria-label="Vowel chart">
+<div class="axl"><span>← tongue forward</span><span>tongue back →</span></div>
+<svg id="chart" viewBox="-40 0 600 380" role="application" aria-label="Vowel chart. Click to hear a vowel at any point; drag to glide.">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1L8 5L1 9" fill="none" style="stroke:var(--ru)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<polygon points="60,40 540,40 540,340 252,340" class="frame"/>
+<path d="M124,140H540M188,240H540M300,40L396,340" class="gl"/>
+<text class="ax" x="40" y="45" text-anchor="end">close</text><text class="axs" x="40" y="62" text-anchor="end">tongue high</text>
+<text class="ax" x="148" y="195" text-anchor="end">mid</text>
+<text class="ax" x="234" y="345" text-anchor="end">open</text><text class="axs" x="234" y="362" text-anchor="end">jaw open</text>
+<g id="trail"></g><g id="ar"></g><g id="mk"></g><g id="dot"></g>
+</svg>
+<div class="lg"><span><i style="background:var(--ruf);border:2px solid var(--ru);border-radius:3px"></i>Russian, stressed</span><span><i style="background:var(--unf);border:2px solid var(--un)"></i>RP, lips spread or neutral</span><span><i style="background:var(--rof);border:2px solid var(--ro)"></i>RP, lips rounded</span><span>ː long vowel</span><span><i style="background:none;border-radius:0;height:0;border-top:2px dashed var(--ru);width:20px"></i>trap</span></div>
+</section>
+
+<section class="inf" aria-label="About the selected vowel">
+<div id="info"><p class="k">Pick a vowel or click anywhere on the chart.</p></div>
+</section>
+
+</div>
+</main>
+
+<style>
+.acou{display:grid;gap:20px 36px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.acou{grid-template-columns:minmax(0,560px) minmax(0,1fr)}}
+#fchart{width:100%;max-width:560px;height:auto;display:block;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+#fchart .pt text{font-size:14px}
+.tk{fill:var(--mut);font-size:13px}.tl{stroke:var(--line);stroke-width:1}
+.ghost{fill:none;stroke:var(--mut);stroke-width:1.5;stroke-dasharray:3 3}
+.acou ul{margin:0;padding-left:20px}.acou li{margin-bottom:10px}
+</style>
+<section class="band" style="padding-top:8px">
+<div class="wrap acou">
+<div>
+<h2>The same vowels, measured</h2>
+<svg id="fchart" viewBox="0 0 560 404" role="application" aria-label="Formant chart: F2 across, F1 down. Click to hear any point; drag to glide.">
+<path class="tl" d="M70,30V350M172.2,30V350M274.4,30V350M376.7,30V350M478.9,30V350M530,30V350M70,30H530M70,70H530M70,110H530M70,150H530M70,190H530M70,230H530M70,270H530M70,310H530M70,350H530"/>
+<text class="tk" x="70" y="368" text-anchor="middle">2400</text><text class="tk" x="172.2" y="368" text-anchor="middle">2000</text><text class="tk" x="274.4" y="368" text-anchor="middle">1600</text><text class="tk" x="376.7" y="368" text-anchor="middle">1200</text><text class="tk" x="478.9" y="368" text-anchor="middle">800</text>
+<text class="tk" x="62" y="34" text-anchor="end">200</text><text class="tk" x="62" y="114" text-anchor="end">400</text><text class="tk" x="62" y="194" text-anchor="end">600</text><text class="tk" x="62" y="274" text-anchor="end">800</text><text class="tk" x="62" y="354" text-anchor="end">1000</text>
+<text class="tk" x="300" y="394" text-anchor="middle">F2 in Hz, the second resonance: higher = tongue further forward</text>
+<text class="tk" transform="translate(16,190) rotate(-90)" text-anchor="middle">F1 in Hz, the first resonance: higher = mouth more open</text>
+<g id="fgh"></g><g id="fmk"></g><g id="fdot"></g>
+</svg>
+<p class="k" style="font-size:14px;margin-top:6px">Each vowel is placed by its two lowest resonances (formants), measured from male speakers. RP: Hawkins and Midgley (2005), young speakers saying heed, hid, head and so on. Russian: Fant (и, а, о, у), Sorokin and colleagues (э, after a hard consonant) and Moscow State University phonetics notes (ы). ə is estimated. Both axes run backwards so this chart lines up with the one above. The dashed circle shows where a rounded vowel would land with spread lips. Clicking a symbol plays these measured values; clicking anywhere else uses the page's voice model.</p>
+</div>
+<div>
+<h2>Why the chart is a trapezoid</h2>
+<svg viewBox="30 60 380 262" style="width:100%;max-width:520px;display:block;margin:0 0 14px" role="img" aria-label="Side view of the mouth: the area the highest point of the tongue can reach is wide under the palate and narrow near the floor, which is the shape of the vowel chart">
+<path d="M82,132 C96,110 116,94 150,86 C205,74 265,74 312,88 C332,95 346,110 352,130" class="wall"/>
+<path d="M384,110 L384,300" class="wall"/>
+<path d="M48,186 C50,220 80,246 140,256 C210,266 280,268 330,268" class="wall" style="stroke-width:2"/>
+<path d="M70,128 L80,128 L79,148 Q75,152 71,148 Z" class="tooth"/><path d="M71,174 L79,174 L80,158 Q75,154 71,158 Z" class="tooth"/>
+<ellipse cx="56" cy="138" rx="11" ry="7" class="lip"/><ellipse cx="56" cy="178" rx="11" ry="7" class="lip"/>
+<polygon points="142,112 320,108 320,236 198,230" class="reg"/>
+<path d="M86,170 C92,140 112,112 142,112 C205,110 300,190 352,300" fill="none" stroke="#d4537e" stroke-width="1.8"/>
+<path d="M86,196 C140,232 250,232 316,236 C340,238 360,262 362,300" fill="none" stroke="#d4537e" stroke-width="1.8" stroke-dasharray="5 4"/>
+<circle cx="142" cy="112" r="5" class="pk"/><circle cx="320" cy="108" r="5" class="pk"/><circle cx="320" cy="236" r="5" class="pk"/><circle cx="198" cy="230" r="5" class="pk"/>
+<text class="fl" x="162" y="137">i</text><text class="fl" x="306" y="133" text-anchor="end">u</text><text class="fl" x="212" y="214">a</text><text class="fl" x="330" y="227">ɑ</text>
+<line x1="60" y1="300" x2="84" y2="300" stroke="#d4537e" stroke-width="1.8"/><text class="ml" x="92" y="304">tongue for i</text>
+<line x1="190" y1="300" x2="214" y2="300" stroke="#d4537e" stroke-width="1.8" stroke-dasharray="5 4"/><text class="ml" x="222" y="304">tongue for ɑ</text>
+</svg>
+<p class="k" style="font-size:14px;margin-top:-6px">Purple: everywhere the highest point of the tongue can be. Wide under the palate, narrow when the jaw is open: that is the vowel chart, inside your mouth.</p>
+<ul>
+<li>Up and down is tongue height, which is mostly the jaw. Acoustically it is F1: the more open the mouth, the higher F1.</li>
+<li>Across is where the highest point of the tongue sits. Acoustically it is F2: the further forward the tongue, the higher F2.</li>
+<li>The front edge slants because the jaw is a hinge. Opening it swings the tongue down and back, and a low tongue lies flat on the floor of the mouth with little room to move. A high tongue can slide the whole length of the palate. So close vowels spread wide and open ones bunch up. The measured chart has the same shape: F2 runs from about 2250 Hz (и) to 625 Hz (у) across the top, but only from about 1470 Hz (æ) to 1040 Hz (ɑː) across the bottom.</li>
+<li>Lip rounding is the third dimension. It lengthens the tube and lowers F2, so a rounded vowel sits further right here than its tongue alone would put it. Select ɒ, ɔː, ʊ, uː, о or у to see its dashed "lips spread" twin. For ɒ the twin lands among the central vowels, level with ʌ across the chart: drop the rounding and shot drifts towards shut.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<style>
+.how{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.how{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.how ul{margin:0;padding-left:20px}.how li{margin-bottom:8px}
+.split{display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.split b{font-size:28px;font-weight:800;color:var(--ru);text-align:center}
+.split em{font-style:normal;font-weight:600}
+.fine{font-size:14px;color:var(--mut);margin-top:22px}
+</style>
+<section class="band" style="background:var(--band)">
+<div class="wrap how">
+<div>
+<h2>Four settings make a vowel</h2>
+<ul>
+<li><em style="font-style:normal;font-weight:600">Height</em>: how close the top of the tongue gets to the palate. The jaw moves with it. Higher on the chart means closer.</li>
+<li><em style="font-style:normal;font-weight:600">Backness</em>: where that highest point sits, from behind the teeth to the soft palate.</li>
+<li><em style="font-style:normal;font-weight:600">Lip rounding</em>: spread to rounded. It has no axis of its own: it is the colour of a symbol here, and the slider for your own points.</li>
+<li><em style="font-style:normal;font-weight:600">Length</em>: RP pairs differ in length (ː) as well as position. Russian doesn't use length to tell words apart, so it has to be practised on purpose.</li>
+</ul>
+</div>
+<div>
+<h2>Each Russian vowel splits</h2>
+<div class="split"><b>и</b><span><em>iː</em> in the same place, but long; <em>ɪ</em> lower and laxer, towards э. Unstressed е in весна is already ɪ.</span></div>
+<div class="split"><b>ы</b><span>No RP vowel lives here. It is the trap for ɪ: too high and too far back.</span></div>
+<div class="split"><b>э</b><span>Your э in это is fairly open and pulled back [ɛ]. <em>e</em> is as open but further forward; <em>æ</em> much lower, from я in пять and further open; <em>ɜː</em> slid back to the centre, unrounded and long.</span></div>
+<div class="split"><b>а</b><span><em>ʌ</em> a touch higher and forward, short, like the first vowel of вода; <em>ɑː</em> a touch higher and further back, long. <em>æ</em> is lower than а, at the front.</span></div>
+<div class="split"><b>о</b><span>Your о glides from tight lips into a more open [ɔ]. <em>ɒ</em> is almost the same vowel, but short and steady with the lips rounded throughout; <em>ɔː</em> higher with tight, forward lips held still, long.</span></div>
+<div class="split"><b>у</b><span><em>ʊ</em> forward with relaxed lips, short; <em>uː</em> far forward, close to ю in люди, long.</span></div>
+<div class="split"><b>ə</b><span>Already yours: the first vowel of молоко. Use it in almost every unstressed syllable.</span></div>
+</div>
+</div>
+<div class="wrap"><p class="fine">Positions are approximate, from standard descriptions of modern RP and Russian; real speakers vary. The chart's voice is a formant synthesizer in the style of Dennis Klatt's: a modelled vocal-fold pulse with natural pitch drift and breathiness, through five resonators, in a small room. It can say any point, which no recording can, but it is still a model. The word buttons under a vowel use a British voice installed on your device, when there is one.</p></div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+const RP=[
+{k:'iː',b:.06,h:.07,r:0,m:[276,2338],d:.6,set:'FLEECE',w:'sheep, need, clean',desc:'close front, lips spread, long',from:'и',move:'Same place as и. Hold it about twice as long, with a slight glide in from ɪ. Lips gently spread.'},
+{k:'ɪ',b:.1,h:.2,r:0,m:[393,2174],d:.24,set:'KIT',w:'ship, sick, gym',desc:'near-close, front, relaxed, short',from:'и (not ы)',move:'Start from и, drop the jaw a little and relax the tongue, keeping it forward. Short and sharp.',have:'The unstressed е in весна [vʲɪsˈna].'},
+{k:'e',b:.04,h:.64,r:0,m:[600,1926],d:.24,set:'DRESS',w:'bread, bed',desc:'front, between close-mid and open-mid, short',from:'э',move:'About as open as your э in это, but with the tongue further forward. The е of честь is forward enough but too close: aim between the two. Keep it short.',have:'е after a soft consonant (честь, петь) has the right frontness.'},
+{k:'æ',b:.05,h:.97,r:0,m:[916,1473],d:.28,set:'TRAP',w:'jam, bad, cat',desc:'open front, jaw wide, short',from:'э is the trap here',move:'Drop the jaw at least as far as for а, but keep the tongue forward, behind the lower teeth. Much lower than э.',have:'я between soft consonants, as in пять [pʲætʲ], has the right frontness; then open further.'},
+{k:'ʌ',b:.62,h:.76,r:0,m:[658,1208],d:.22,set:'STRUT',w:'bus, mud, mother',desc:'near-open, just back of centre, short',from:'а',move:'Very close to your а: a touch higher and further forward. Short and clipped.',have:'The first vowel of вода [vɐˈda].'},
+{k:'ɑː',b:.9,h:.9,r:0,m:[604,1040],d:.6,set:'PALM, START',w:'father, card, stars',desc:'open back, lips neutral, long',from:'а',move:'From а, close the jaw slightly and pull the tongue back. Hold it long, like a doctor’s "aah".'},
+{k:'ɒ',b:1,h:.6,r:.6,m:[483,865],d:.24,set:'LOT',w:'shot, knock, dog, collar',desc:'back, rounded, between close-mid and open-mid, short',from:'о',move:'Very close to your о, but short and steady: start with the lips already rounded, without о’s glide, and keep them rounded to the end.'},
+{k:'ɔː',b:.97,h:.32,r:.9,m:[392,630],d:.6,set:'THOUGHT',w:'caller, water, board',desc:'close-mid back, tightly rounded, long',from:'о',move:'Higher than о, lips tighter and pushed forward, held still. Long.'},
+{k:'ʊ',b:.62,h:.22,r:.45,m:[413,1287],d:.24,set:'FOOT',w:'good, book, foot',desc:'near-close, back of centre, lightly rounded, short',from:'у',move:'Move the tongue forward and down from у and relax the lips: only lightly rounded. Short.'},
+{k:'uː',b:.42,h:.05,r:.7,m:[289,1616],d:.6,set:'GOOSE',w:'news, food, you',desc:'close central (modern RP moved it forward), rounded, long',from:'у',move:'Tongue much further forward than у, lips rounded but not pushed out. Long.',have:'ю in люди [ˈlʲʉdʲɪ] is close.'},
+{k:'ɜː',b:.6,h:.45,r:0,m:[494,1372],d:.6,set:'NURSE',w:'birthday, Thursday, word',desc:'mid central, lips neutral, long',from:'э',move:'Slide the tongue back to the centre, lips neutral (don’t round it into ё). Long.'},
+{k:'ə',b:.5,h:.6,r:0,d:.17,set:'schwa',w:'around, litre, a, of',desc:'mid central, fully relaxed, unstressed only',from:'no stressed Russian vowel',move:'Fully relaxed and central. Use it in almost every unstressed syllable and weak form.',have:'The first vowel of молоко [məlɐˈko].'}
+];
+const RU=[
+{k:'и',b:0,h:0,r:0,m:[240,2250],d:.4,to:['iː','ɪ'],s:'iː (same place, long) and ɪ (lower, laxer, short).'},
+{k:'ы',b:.6,h:.04,r:0,m:[300,1800],d:.4,to:[],trap:'ɪ',s:'Nothing: no RP vowel lives here. Keep it out of ɪ.',how:'It is not steady: the tongue slides forward during it, towards и. The symbol marks the middle of that slide.'},
+{k:'э',b:.2,h:.6,r:0,m:[540,1660],d:.4,to:['e','æ','ɜː'],s:'e (same openness, tongue further forward), æ (much lower) and ɜː (central, long).',how:'After a hard consonant, as in это or шест, it is fairly open and pulled back: [ɛ]. After a soft consonant, as in честь or петь, it is closer and further forward: [e].'},
+{k:'а',b:.66,h:1,r:0,m:[700,1080],d:.4,to:['ʌ','ɑː'],s:'ʌ (a touch higher and further forward, short) and ɑː (a touch higher and further back, long). RP æ is lower still, and front.'},
+{k:'о',b:.9,h:.5,r:.75,m:[535,780],d:.4,to:['ɒ','ɔː'],s:'ɒ (almost the same, but short and steady) and ɔː (higher, tighter lips, long).',how:'It glides: it starts closer, with tighter lips (almost у), and opens as the rounding relaxes, roughly [ʊo]. The symbol marks the middle of the glide. RP vowels near it hold still.'},
+{k:'у',b:1,h:0,r:1,m:[300,625],d:.4,to:['ʊ','uː'],s:'ʊ (forward, relaxed lips, short) and uː (far forward, long).'}
+];
+const ALL={};RP.forEach(v=>{v.t='rp';ALL[v.k]=v});RU.forEach(v=>{v.t='ru';ALL[v.k]=v});
+const f1=n=>(+n).toFixed(1);
+const pos=(b,h)=>{const y=40+h*300,xf=60+h*192;return[xf+b*(540-xf),y]};
+const inv=(x,y)=>{const h=Math.min(1,Math.max(0,(y-40)/300)),xf=60+h*192;return{h,b:Math.min(1,Math.max(0,(x-xf)/(540-xf)))}};
+const CTRL={'и>ɪ':[100,130],'у>uː':[400,0],'ы>ɪ':[270,125]};
+const un=(p,q)=>{const dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy)||1;return[dx/l,dy/l]};
+
+const ar=$('#ar'),mk=$('#mk'),arrows=[];
+RU.forEach(r=>{const s=pos(r.b,r.h);
+r.to.map(t=>[t,0]).concat(r.trap?[[r.trap,1]]:[]).forEach(([t,trap])=>{const v=ALL[t],e=pos(v.b,v.h),c=CTRL[r.k+'>'+t]||[(s[0]+e[0])/2,(s[1]+e[1])/2];
+const u1=un(s,c),u2=un(c,e),a=[s[0]+u1[0]*8,s[1]+u1[1]*8],z=[e[0]-u2[0]*20,e[1]-u2[1]*20];
+const p=document.createElementNS(NS,'path');p.setAttribute('d',`M${f1(a[0])},${f1(a[1])} Q${f1(c[0])},${f1(c[1])} ${f1(z[0])},${f1(z[1])}`);
+p.setAttribute('class',trap?'arw trap':'arw');p.dataset.a=r.k;p.dataset.b=t;if(!trap)p.setAttribute('marker-end','url(#ah)');ar.appendChild(p);arrows.push(p)})});
+mk.innerHTML=RU.map(r=>{const[x,y]=pos(r.b,r.h);return`<g class="pt ru" data-k="${r.k}" tabindex="0" role="button" aria-label="Russian ${r.k}"><rect x="${f1(x-15)}" y="${f1(y-15)}" width="30" height="30" rx="7"/><text x="${f1(x)}" y="${f1(y)}">${r.k}</text></g>`}).join('')
++RP.map(v=>{const[x,y]=pos(v.b,v.h);return`<g class="pt ${v.r>0?'ro':'un'}" data-k="${v.k}" tabindex="0" role="button" aria-label="RP ${v.k}, ${v.w}"><circle cx="${f1(x)}" cy="${f1(y)}" r="17"/><text x="${f1(x)}" y="${f1(y)}">${v.k}</text></g>`}).join('');
+
+const tg=$('#mtg'),jb=$('#mjb'),jf=$('#mjf'),ul=$('#mul'),ll=$('#mll'),lo=$('#mlo'),li=$('#mli');
+const PAL=[[76,104],[92,86],[110,78],[150,68],[198,72],[218,80],[238,106]];
+const palY=x=>{for(let i=0;i<PAL.length-1;i++){const[a,b]=PAL[i],[c,d]=PAL[i+1];if(x<=c)return b+(d-b)*(x-a)/(c-a)}return 106};
+const peak=(b,h)=>{const xt=125+87*b,xb=150+55*b,yt=palY(xt)+13;return[xt+(xb-xt)*h,yt+(150-yt)*h]};
+const mpk=$('#mpk');$('#mreg').setAttribute('points',[[0,0],[1,0],[1,1],[0,1]].map(([b,h])=>peak(b,h).map(f1).join(',')).join(' '));
+function drawMouth(s){
+const j=s.h*26,[px,py]=peak(s.b,s.h),T=[82+6*s.b,142+j*.9],B=[T[0]+.4*(px-T[0]),py+(T[1]-py)*(.25+.55*s.b)],rt=225+20*s.b,D=[px+(rt-px)*.5,py+28+25*(1-s.b)],rx=Math.min(252,222+22*s.b+6*s.h*s.b),pts=[T,B,[px,py],D,[rx,250]];
+let d=`M${f1(T[0])},${f1(T[1])}`;
+for(let i=0;i<4;i++){const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(4,i+2)];d+=` C${f1(p1[0]+(p2[0]-p0[0])/6)},${f1(p1[1]+(p2[1]-p0[1])/6)} ${f1(p2[0]-(p3[0]-p1[0])/6)},${f1(p2[1]-(p3[1]-p1[1])/6)} ${f1(p2[0])},${f1(p2[1])}`}
+d+=` L${f1(rx-10)},290 C${f1(rx-60)},284 150,${f1(222+j)} 112,${f1(212+j)} Q90,${f1(200+j)} ${f1(T[0]-2)},${f1(T[1]+12)} Z`;
+tg.setAttribute('d',d);
+jb.setAttribute('transform',`translate(0,${f1(j)})`);jf.setAttribute('transform',`translate(0,${f1(j)})`);
+ul.setAttribute('cx',f1(50-s.r*7));ul.setAttribute('rx',f1(11+s.r*3));
+ll.setAttribute('cx',f1(51-s.r*7));ll.setAttribute('rx',f1(11+s.r*3));ll.setAttribute('cy',f1(137-s.r*j*.45));
+const irx=15-s.r*9,iry=2+s.h*11+s.r*3;
+mpk.setAttribute('cx',f1(px));mpk.setAttribute('cy',f1(py));li.setAttribute('rx',f1(irx));li.setAttribute('ry',f1(iry));lo.setAttribute('rx',f1(irx+8));lo.setAttribute('ry',f1(iry+6));
+}
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const st={b:.5,h:.6,r:0},aimS={b:.5,h:.6,r:0};let raf=0;
+function tick(){let d=0;for(const p of['b','h','r']){st[p]+=(aimS[p]-st[p])*(RM?1:.22);d+=Math.abs(aimS[p]-st[p])}drawMouth(st);if(d>.002){raf=requestAnimationFrame(tick)}else{raf=0;Object.assign(st,aimS);drawMouth(st)}}
+
+let voice='low';
+const sc=()=>voice==='high'?1.15:1;
+const BW=[80,100,160,300,450];
+const F2of=(b,h,r)=>(2465.1-965.4*h-1538.8*b+694.5*h*b+351.6*b*b)*(1-r*(.121+.38*b));
+const vF=v=>{const F=form(v.b,v.h,v.r);if(v.m){F[0]=v.m[0]*sc();F[1]=v.m[1]*sc()}return F};
+function form(b,h,r){const F1=(241.4+635.5*h+70.7*b-307.6*h*b)*(1-.015*r),F2=Math.max(F2of(b,h,r),F1+200),F3=(2500+500*(1-b)*(1-h))*(1-.08*r);return[F1,F2,F3,3500,4500].map(f=>f*sc())}
+const spec=$('#spec');
+function drawSpec(F){
+const x0=12,x1=292,y0=10,y1=100,fm=4000,B=BW.map(b=>b*sc()),L=[];let mx=-1e9;
+for(let i=0;i<=150;i++){const f=20+i*(fm-20)/150;let m=1/Math.sqrt(1+(f/150)**2);F.forEach((Fi,j)=>{const x=f/Fi,q=Fi/B[j];m/=Math.sqrt((1-x*x)**2+(x/q)**2)});const db=20*Math.log10(m);L.push([f,db]);if(db>mx)mx=db}
+const X=f=>x0+(f/fm)*(x1-x0),Y=db=>y0+Math.min(1,(mx-db)/50)*(y1-y0);
+const d=L.map(([f,db],i)=>(i?'L':'M')+f1(X(f))+','+f1(Y(db))).join('');
+let s=`<path d="${d}L${x1},${y1}L${x0},${y1}Z" fill="#ed93b1" fill-opacity=".35" stroke="#993556" stroke-width="1.5"/>`;
+s+=F.slice(0,3).filter(f=>f<fm).map(f=>`<line x1="${f1(X(f))}" x2="${f1(X(f))}" y1="${y0}" y2="${y1}" style="stroke:var(--ru)" stroke-width="1" stroke-dasharray="3 3"/>`).join('');
+s+=`<line x1="${x0}" x2="${x1}" y1="${y1}" y2="${y1}" style="stroke:var(--mut)" stroke-width="1"/>`;
+s+=[1000,2000,3000,4000].map(k=>`<text x="${f1(X(k))}" y="120" text-anchor="${k===4000?'end':'middle'}" style="fill:var(--mut);font-size:13px">${k/1000} kHz</text>`).join('');
+spec.innerHTML=s;
+const rd=$('#read').children;['F1','F2','F3'].forEach((n,i)=>{rd[i].innerHTML=`${n}, Hz<b>${Math.round(F[i])}</b>`});
+}
+function aim(b,h,r,F){aimS.b=b;aimS.h=h;aimS.r=r;if(!raf)raf=requestAnimationFrame(tick);drawSpec(F||form(b,h,r));
+$('#pars').textContent=`Openness ${Math.round(h*100)}% · backness ${Math.round(b*100)}% · rounding ${Math.round(r*100)}%`}
+
+let ac=null,out=null,node=null,nb=null,eng='none',readyP=Promise.resolve();
+const snd=$('#snd');
+const mixF=(a,b,w)=>a.map((x,i)=>x+(b[i]-x)*w);
+const frame=()=>$('#fAlone').checked?'alone':'hvd';
+const dur=d=>{const hv=frame()==='hvd';return d>=.5?(hv?.34:.42):d>=.3?(hv?.26:.32):d>=.2?(hv?.17:.22):(hv?.11:.15)};
+const lenFree=()=>{const hv=frame()==='hvd';return $('#lLong').checked?(hv?.34:.42):(hv?.17:.22)};
+const srcP=()=>voice==='high'?{oq:.7,tilt:.55,breath:.13}:{oq:.6,tilt:.45,breath:.07};
+const f0B=()=>voice==='high'?200:112;
+function room(){const sr=ac.sampleRate,L=Math.round(sr*.4),b=ac.createBuffer(2,L,sr);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let l=0;for(let i=0;i<L;i++){l=.65*l+.35*(Math.random()*2-1);d[i]=i<sr*.005?0:l*Math.exp(-i/(sr*.08))}}return b}
+function initAudio(){if(ac)return;try{const C=window.AudioContext||window.webkitAudioContext;ac=new C({latencyHint:'interactive'});
+const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=7000;lp.Q.value=-3;
+const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;comp.attack.value=.005;comp.release.value=.2;
+const dry=ac.createGain();dry.gain.value=.85;const wet=ac.createGain();wet.gain.value=.1;const cv=ac.createConvolver();cv.buffer=room();
+lp.connect(comp);comp.connect(dry);dry.connect(ac.destination);comp.connect(cv);cv.connect(wet);wet.connect(ac.destination);out=lp;
+nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const c=nb.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1;
+eng='basic';
+if(ac.audioWorklet&&window.AudioWorkletNode){readyP=ac.audioWorklet.addModule('synth.js').then(()=>{node=new AudioWorkletNode(ac,'vowel-synth',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[1]});node.connect(out);eng='worklet'}).catch(()=>{snd.textContent='This browser is using the simpler voice.'})}
+}catch(e){ac=null;eng='none'}}
+function wake(){initAudio();if(!ac){snd.textContent='Sound is blocked in this view. Try opening the page in its own browser tab.';return false}if(ac.state!=='running')ac.resume().catch(()=>{});return true}
+function onsetEv(E,t0,p,fr){const F=vF(p),B=BW.map(x=>x*sc()),F0=f0B()*(1+.05*(1-p.h));
+const GL={'iː':[40,-150],'uː':[30,-250],'о':[-110,-110],'ы':[0,-300]}[p.k];const sF=GL?F.map((f,i)=>i<2?f+GL[i]*sc():f):F;
+E.push({at:0,jump:1,set:{F:sF,B,f0:F0*.97,av:0,ah:0,...srcP()},tau:{F:.02,B:.02,f0:.06,av:.015,ah:.015}});
+if(fr==='hvd'){E.push({at:t0,set:{ah:.2},tau:{ah:.015}});E.push({at:t0+.085,set:{av:1,ah:.02,f0:F0*1.05},tau:{av:.012,ah:.02,f0:.07}});return{vs:t0+.085,F,F0,sF}}
+E.push({at:t0,set:{av:1,ah:0,f0:F0*1.05},tau:{av:.03,ah:.02,f0:.08}});return{vs:t0,F,F0,sF}}
+function offEv(E,te,F,fr){const s=sc();
+if(fr==='hvd'){const Fd=[260*s,.43*F[1]+1015*s,Math.max(F[2],2650*s),F[3],F[4]];
+E.push({at:te-.06,set:{F:Fd},tau:{F:.025}});
+E.push({at:te,set:{av:.17,ah:0,tilt:.88,F:[180*s,Fd[1],Fd[2],F[3],F[4]]},tau:{av:.015,ah:.01,tilt:.012,F:.012}});
+E.push({at:te+.075,set:{av:0},tau:{av:.02}});
+E.push({at:te+.08,jump:1,set:{F:[350*s,1750*s,2800*s,3700*s,4600*s]}});
+E.push({at:te+.08,set:{ah:.1},tau:{ah:.003}});
+E.push({at:te+.088,set:{ah:0},tau:{ah:.006}});return}
+E.push({at:te,set:{av:0,ah:0},tau:{av:.05,ah:.02}})}
+function wUtter(p,fr,d){const t0=ac.currentTime+.04,E=[],o=onsetEv(E,t0,p,fr);
+if(o.sF!==o.F)E.push({at:o.vs+.02,set:{F:o.F},tau:{F:d*.3}});
+E.push({at:o.vs+d*.3,set:{f0:o.F0*.86},tau:{f0:d*.45}});
+if(fr!=='hvd')E.push({at:o.vs+d*.75,set:{F:mixF(o.F,form(.5,.6,0),.1)},tau:{F:d*.25}});
+offEv(E,o.vs+d,o.F,fr);node.port.postMessage({clear:1,events:E})}
+function bSet(bq,f,i,t,now){const q=20*Math.log10(f/(BW[i]*sc()));if(now){bq.frequency.setValueAtTime(f,t);bq.Q.setValueAtTime(q,t)}else{bq.frequency.setTargetAtTime(f,t,.03);bq.Q.setTargetAtTime(q,t,.03)}}
+function bStart(F){const t=ac.currentTime,f0=f0B(),o=ac.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f0*1.03,t);o.frequency.linearRampToValueAtTime(f0*.9,t+1);
+const tl=ac.createBiquadFilter();tl.type='lowpass';tl.frequency.value=1500;tl.Q.value=-3;o.connect(tl);
+const ns=ac.createBufferSource();ns.buffer=nb;ns.loop=true;const ng=ac.createGain();ng.gain.value=.03;ns.connect(ng);
+const env=ac.createGain();env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(1,t+.04);tl.connect(env);ng.connect(env);
+let n=env;const fs=F.map((f,i)=>{const bq=ac.createBiquadFilter();bq.type='lowpass';bSet(bq,f,i,t,true);n.connect(bq);n=bq;return bq});
+const g=ac.createGain();g.gain.value=.5;n.connect(g);g.connect(out);o.start(t);ns.start(t);return{o,ns,env,fs,t0:t}}
+function bGlide(v,F){const t=ac.currentTime;v.fs.forEach((bq,i)=>bSet(bq,F[i],i,t,false))}
+function bRel(v,d){const t=Math.max(ac.currentTime,v.t0+d);v.env.gain.cancelScheduledValues(t);v.env.gain.setValueAtTime(1,t);v.env.gain.linearRampToValueAtTime(0,t+.09);[v.o,v.ns].forEach(x=>x.stop(t+.12))}
+let hs=null;
+function holdStart(p,fr,minDur){if(!wake())return;const h={p,fr,minDur,on:false,end:false};hs=h;
+readyP.then(()=>{if(hs!==h)return;h.on=true;
+if(eng==='worklet'){const t0=ac.currentTime+.03,E=[],o=onsetEv(E,t0,p,fr);if(o.sF!==o.F)E.push({at:o.vs+.02,set:{F:o.F},tau:{F:.08}});E.push({at:o.vs+.12,set:{f0:o.F0*.9},tau:{f0:1.2}});node.port.postMessage({clear:1,events:E});h.vs=o.vs;h.F=o.F}
+else h.v=bStart(form(p.b,p.h,p.r));
+if(h.end)holdEnd()})}
+function holdMove(p){const h=hs;if(!h||!h.on||h.end)return;const F=form(p.b,p.h,p.r);
+if(eng==='worklet'){node.port.postMessage({events:[{at:0,set:{F},tau:{F:.035}}]});h.F=F}else bGlide(h.v,F)}
+function holdEnd(){const h=hs;if(!h)return;h.end=true;if(!h.on)return;hs=null;
+if(eng==='worklet'){const E=[];offEv(E,Math.max(ac.currentTime+.01,h.vs+h.minDur),h.F,h.fr);node.port.postMessage({events:E})}else bRel(h.v,h.minDur)}
+function sayV(p,fr,d){if(!wake())return;hs=null;readyP.then(()=>{if(eng==='worklet')wUtter(p,fr,d);else bRel(bStart(form(p.b,p.h,p.r)),d+.05)})}
+const HVD={'iː':'heed','ɪ':'hid','e':'head','æ':'had','ʌ':'hud','ɑː':'hard','ɒ':'hod','ɔː':'hoard','ʊ':'hood','uː':'who’d','ɜː':'heard','ə':'about'};
+const hasTTS='speechSynthesis' in window;let gb=null;
+const vnote=()=>gb?'British voice on this device: '+gb.name:'No British voice found on this device, so your default English voice speaks.';
+function pickV(){try{const vs=speechSynthesis.getVoices();gb=vs.find(v=>/^en[-_]GB/i.test(v.lang)&&/natural|neural|online|google|daniel|serena|kate|arthur|martha|libby|sonia|ryan|oliver|stephanie/i.test(v.name))||vs.find(v=>/^en[-_]GB/i.test(v.lang))||null}catch(e){gb=null}document.querySelectorAll('#info .vn').forEach(n=>n.textContent=vnote())}
+if(hasTTS){pickV();try{speechSynthesis.addEventListener('voiceschanged',pickV)}catch(e){}}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function tts(w){if(!hasTTS)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='en-GB';if(gb)u.voice=gb;u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+function ttsRow(k,v){if(!hasTTS)return row('Hear a real voice','This browser has no built-in speech voices.');
+const ws=[...new Set([HVD[k],...v.w.split(', ')])];
+return row('Hear a real voice',ws.map(w=>`<button type="button" class="w" data-w="${esc(w)}">${esc(w)}</button>`).join('')+`<span class="vn">${esc(vnote())}</span>`)}
+
+const fL=(b,h,r)=>form(b,h,r).map(f=>f/sc());
+const vL=v=>v.m||fL(v.b,v.h,v.r);
+const fx=F2=>70+(2400-F2)/1800*460,fy=F1=>30+(F1-200)*.4;
+function fInv(x,y){const F2=2400-(Math.min(560,Math.max(0,x))-70)/460*1800,F1=200+(Math.min(410,Math.max(0,y))-30)/.4,r=+$('#rnd').value/100;
+let b=.5,h=.5;for(let it=0;it<12;it++){h=Math.min(1,Math.max(0,(F1/(1-.015*r)-241.4-70.7*b)/(635.5-307.6*b)));let lo=0,hi=1;for(let i=0;i<25;i++){const m=(lo+hi)/2;if(F2of(m,h,r)>F2)lo=m;else hi=m}b=(lo+hi)/2}return{b,h}}
+const fmk=$('#fmk');
+fmk.innerHTML=RU.map(r=>{const F=vL(r),x=fx(F[1]),y=fy(F[0]);return`<g class="pt ru" data-k="${r.k}" tabindex="-1"><rect x="${f1(x-11)}" y="${f1(y-11)}" width="22" height="22" rx="5"/><text x="${f1(x)}" y="${f1(y)}">${r.k}</text></g>`}).join('')
++RP.map(v=>{const F=vL(v),x=fx(F[1]),y=fy(F[0]);return`<g class="pt ${v.r>0?'ro':'un'}" data-k="${v.k}" tabindex="-1"><circle cx="${f1(x)}" cy="${f1(y)}" r="13"/><text x="${f1(x)}" y="${f1(y)}">${v.k}</text></g>`}).join('');
+function ghost(v){const g=$('#fgh');if(!(v.r>0)){g.innerHTML='';return}const A=vL(v),M0=fL(v.b,v.h,0),Mr=fL(v.b,v.h,v.r),ax=fx(A[1]),ay=fy(A[0]),bx=fx(A[1]*M0[1]/Mr[1]),by=fy(A[0]*M0[0]/Mr[0]);
+g.innerHTML=`<line x1="${f1(bx)}" y1="${f1(by)}" x2="${f1(ax)}" y2="${f1(ay)}" class="ghost"/><circle cx="${f1(bx)}" cy="${f1(by)}" r="10" class="ghost" style="fill:var(--bg)"/>`}
+
+const info=$('#info');
+const row=(l,t)=>t?`<div class="row"><span class="k">${l}</span><span>${t}</span></div>`:'';
+function showVowel(k){const v=ALL[k];
+document.querySelectorAll('.pt').forEach(g=>g.classList.toggle('sel',g.dataset.k===k));
+arrows.forEach(p=>{const on=v.t==='ru'?p.dataset.a===k:p.dataset.b===k;p.classList.toggle('on',on);p.classList.toggle('off',!on)});
+if(v.t==='ru'){info.innerHTML=`<div class="hd"><span class="sy" style="color:var(--ru)">${k}</span><span class="k">Russian stressed vowel</span></div>`+row('Splits into',v.s)+row('How it is made',v.how)}
+else{info.innerHTML=`<div class="hd"><span class="sy">${k}</span><span>${v.set}: ${v.w}</span><span class="k">${v.desc}</span></div>`+row('Start from',v.from)+row('How to move',v.move)+row('Already in your Russian',v.have)+ttsRow(k,v)}
+$('#dot').innerHTML='';$('#fdot').innerHTML='';ghost(v);aim(v.b,v.h,v.r,vF(v))}
+function near(list,x,y){let best=null,bd=1e9;list.forEach(v=>{const[p,q]=pos(v.b,v.h),d=Math.hypot(p-x,q-y);if(d<bd){bd=d;best=v}});return best}
+let free=null;
+function setFree(b,h){const r=+$('#rnd').value/100,[x,y]=pos(b,h),FF=fL(b,h,r);free={b,h};$('#fgh').innerHTML='';
+$('#fdot').innerHTML=`<circle cx="${f1(fx(FF[1]))}" cy="${f1(fy(FF[0]))}" r="8" style="fill:var(--ink);stroke:var(--bg)" stroke-width="3"/>`;
+document.querySelectorAll('.pt').forEach(g=>g.classList.remove('sel'));
+arrows.forEach(p=>{p.classList.remove('on');p.classList.remove('off')});
+$('#dot').innerHTML=`<circle cx="${f1(x)}" cy="${f1(y)}" r="9" style="fill:var(--ink);stroke:var(--bg)" stroke-width="3"/>`;
+const n=near(RP,x,y),m=near(RU,x,y);
+info.innerHTML=`<div class="hd"><span class="sy">Your point</span><span class="k">drag to glide; change lip rounding with the slider</span></div>`+row('Nearest RP vowel',`${n.k} (${n.w})`)+row('Nearest Russian vowel',m.k)+row('Lips',r>=.5?'rounded':r>0?'slightly rounded':'spread or neutral');
+aim(b,h,r);return{b,h,r}}
+
+const chart=$('#chart'),trail=$('#trail');
+let drag=false,tp=[];
+function attach(svg,toBH){const sp=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+const drawTrail=()=>{trail.innerHTML=tp.length>1?`<polyline points="${tp.map(q=>f1(q[0])+','+f1(q[1])).join(' ')}" fill="none" style="stroke:var(--ink)" stroke-opacity=".35" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`:''};
+svg.addEventListener('pointerdown',e=>{stopTour();const g=e.target.closest('.pt');try{svg.setPointerCapture(e.pointerId)}catch(_){}
+if(g){const v=ALL[g.dataset.k];showVowel(v.k);trail.innerHTML='';drag=false;holdStart(v,frame(),dur(v.d));return}
+const p=sp(e),q=toBH(p.x,p.y),s=setFree(q.b,q.h);drag=true;tp=[pos(q.b,q.h)];drawTrail();holdStart(s,frame(),lenFree())});
+svg.addEventListener('pointermove',e=>{if(!drag)return;const p=sp(e),q=toBH(p.x,p.y),s=setFree(q.b,q.h);tp.push(pos(q.b,q.h));drawTrail();holdMove(s)});
+const up=()=>{drag=false;holdEnd()};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.pt');if(!g||(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();const v=ALL[g.dataset.k];showVowel(v.k);sayV(v,frame(),dur(v.d))})}
+attach(chart,(x,y)=>inv(Math.min(560,Math.max(0,x)),Math.min(380,Math.max(0,y))));
+attach($('#fchart'),fInv);
+info.addEventListener('click',e=>{const b=e.target.closest('.w');if(b)tts(b.dataset.w)});
+
+const vis=(sel,on)=>document.querySelectorAll(sel.split(',').map(x=>'#mk '+x+',#fmk '+x).join(',')).forEach(g=>g.style.display=on?'':'none');
+$('#tRP').addEventListener('change',e=>vis('.un,.ro',e.target.checked));
+$('#tRU').addEventListener('change',e=>vis('.ru',e.target.checked));
+$('#tAR').addEventListener('change',e=>{ar.style.display=e.target.checked?'':'none'});
+document.querySelectorAll('input[name=vo]').forEach(i=>i.addEventListener('change',()=>{voice=$('#vHigh').checked?'high':'low';drawSpec(form(aimS.b,aimS.h,aimS.r))}));
+$('#rnd').addEventListener('input',e=>{$('#rndv').textContent=e.target.value+'%';if(free&&!document.querySelector('.pt.sel'))setFree(free.b,free.h)});
+
+let tourT=[];const tb=$('#tour');
+function stopTour(){tourT.forEach(clearTimeout);tourT=[];tb.textContent='Play all RP vowels'}
+tb.addEventListener('click',()=>{if(tourT.length){stopTour();return}if(!wake())return;tb.textContent='Stop';
+RP.forEach((v,i)=>tourT.push(setTimeout(()=>{showVowel(v.k);sayV(v,frame(),dur(v.d))},i*1100)));
+tourT.push(setTimeout(stopTour,RP.length*1100))});
+
+Object.assign(st,{b:.2,h:.19,r:0});showVowel('ɪ');drawMouth(st);initAudio();
+}
+</script>
+</body>
+</html>
