@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#140a17);--ink:light-dark(#24112a,#f4eaf3);--mut:light-dark(#6e5a72,#bba8be);--line:light-dark(#eadfe8,#3a2840);--band:light-dark(#fbeef3,#1f1023);--ru:light-dark(#d93a19,#ff7350);--ruf:light-dark(#ffe6de,#4a1a10);--un:light-dark(#5b2d91,#cdaef7);--unf:light-dark(#efe5fb,#2d1846);--ro:light-dark(#0b7566,#5fd6c2);--rof:light-dark(#dcf3ee,#0e3a33)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#140a17);--ink:light-dark(#24112a,#f4eaf3);--mut:light-dark(#6e5a72,#bba8be);--line:light-dark(#eadfe8,#3a2840);--band:light-dark(#fbeef3,#1f1023);--ru:light-dark(#d93a19,#ff7350);--ruf:light-dark(#ffe6de,#4a1a10);--un:light-dark(#5b2d91,#cdaef7);--unf:light-dark(#efe5fb,#2d1846);--ro:light-dark(#0b7566,#5fd6c2);--am:light-dark(#8a5300,#f0b357);--rof:light-dark(#dcf3ee,#0e3a33)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -37,7 +37,7 @@ button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:
 .grid{display:grid;gap:14px 24px;grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "chart" "rec" "side" "info"}
 .rec{grid-area:rec;border-top:1px solid var(--line);padding-top:14px}
 .rgrid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:760px){.rgrid{grid-template-columns:minmax(0,340px) minmax(0,1fr)}}
+@media(min-width:760px){.rgrid{grid-template-columns:minmax(0,400px) minmax(0,1fr)}}
 .sgw{position:relative}
 #sg{width:100%;height:180px;display:block;border-radius:8px;background:var(--band);color:var(--ink);border-top:1px solid var(--mut)}
 .sgax span{position:absolute;right:8px;font-size:13px;color:var(--mut);transform:translateY(50%);pointer-events:none}
@@ -49,6 +49,16 @@ button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:
 .tk2.cur{background:var(--band)}
 .tk2 b{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);align-items:center;justify-content:center;font-size:13px}
 .tk2 .co{grid-column:2/4;color:var(--mut);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:1px 9px;border-radius:12px;font-size:13px;border:1.5px solid currentColor;line-height:1.5}
+.chip.g{color:var(--ro)}.chip.c{color:var(--am)}.chip.o{color:var(--ru)}.chip.n{color:var(--mut)}
+.adv{margin:3px 0 0;color:var(--ink);font-size:13px;line-height:1.45}
+.cbar{display:block;width:100%;max-width:300px;margin:6px 0 0}
+.cbar text{fill:var(--ink);font-size:14px}.cbar .tk{stroke:var(--line);stroke-width:5;stroke-linecap:round}.cbar .md{stroke:var(--mut);stroke-dasharray:2 3}.cbar circle{fill:var(--ink);stroke:var(--bg);stroke-width:2}
+.cal{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:2px 0 8px;font-size:14px}
+.cal button{min-height:40px;padding:0 14px;font-size:14px}
+#calst{color:var(--mut)}
+.glide{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round}
 .tk2 select{font:inherit;font-size:14px;min-height:36px;margin:0 4px;padding:0 6px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
 .tk2 button{min-height:40px;padding:0 12px;font-size:14px;background:transparent;color:var(--ink);border-color:var(--line)}
 .you{cursor:pointer}.you circle{fill:var(--ink);stroke:var(--bg);stroke-width:2}.you text{fill:var(--bg);font-size:13px;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
@@ -161,7 +171,7 @@ button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:
 <section class="cht" aria-label="Vowel chart">
 <div class="axl"><span>← tongue forward</span><span>tongue back →</span></div>
 <svg id="chart" viewBox="-40 0 600 380" role="application" aria-label="Vowel chart. Click to hear a vowel at any point; drag to glide.">
-<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1L8 5L1 9" fill="none" style="stroke:var(--ru)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<defs><marker id="ahk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1L8 5L1 9" fill="none" style="stroke:var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M1 1L8 5L1 9" fill="none" style="stroke:var(--ru)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
 <polygon points="60,40 540,40 540,340 252,340" class="frame"/>
 <path d="M124,140H540M188,240H540M300,40L396,340" class="gl"/>
 <text class="ax" x="40" y="45" text-anchor="end">close</text><text class="axs" x="40" y="62" text-anchor="end">tongue high</text>
@@ -181,13 +191,14 @@ button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:
 <label class="up"><input type="file" id="upl" accept="audio/*,.ogg,.oga,.opus,.m4a,.mp3,.wav,.webm"><span>Upload a recording</span></label>
 <button id="clr" type="button" class="ghostb">Clear</button>
 </div>
-<p id="rmsg" class="cap">Click a target vowel on the chart, press Start listening and say it. Each time you pause, what you said becomes a numbered dot on both charts. You can also upload a recording, such as a voice message: each word becomes a dot, and you choose what you meant for each. Recordings never leave your browser.</p>
+<div class="cal"><button id="calb" type="button" class="ghostb">Calibrate to my voice</button><button id="calr" type="button" class="ghostb" hidden>Forget calibration</button><span id="calst"></span></div>
+<p id="rmsg" class="cap">Start with Calibrate to my voice, so the grading knows the size of your voice. Then click a target vowel on the chart, press Start listening and say it. Each time you pause, what you said becomes a numbered dot on both charts. You can also upload a recording, such as a voice message: each word becomes a dot, and you choose what you meant for each. Recordings never leave your browser.</p>
 <div id="takes"></div>
 </div>
 <div>
 <div class="sgw"><canvas id="sg" height="180"></canvas><div class="sgax"><span style="bottom:20%">1 kHz</span><span style="bottom:40%">2 kHz</span><span style="bottom:60%">3 kHz</span><span style="bottom:80%">4 kHz</span></div></div>
 <div class="cap" id="sgcap">Spectrogram, 0 to 5 kHz. Dots: F1 (pink), F2 (teal), F3 (grey).</div>
-<p class="cap">Your mouth is not the same size as the reference speakers', so compare your takes with each other as well as with the targets. Choose High voice above if your voice is high.</p>
+<p class="cap">Each graded take gets three checks. <b>Quality</b>: F1 and F2, after scaling for the size of your mouth, against the measured target, and whether the take sits nearer the target or the vowel it is most easily confused with. <b>Length</b>: long vowels (ː) against short ones. <b>Steadiness</b>: whether the vowel holds still or slides. Calibrate first so the quality check knows your voice: your Russian vowels are the ruler.</p>
 </div>
 </div>
 </section>
@@ -491,7 +502,7 @@ const vis=(sel,on)=>document.querySelectorAll(sel.split(',').map(x=>'#mk '+x+',#
 $('#tRP').addEventListener('change',e=>vis('.un,.ro',e.target.checked));
 $('#tRU').addEventListener('change',e=>vis('.ru',e.target.checked));
 $('#tAR').addEventListener('change',e=>{ar.style.display=e.target.checked?'':'none'});
-document.querySelectorAll('input[name=vo]').forEach(i=>i.addEventListener('change',()=>{voice=$('#vHigh').checked?'high':'low';drawSpec(form(aimS.b,aimS.h,aimS.r))}));
+document.querySelectorAll('input[name=vo]').forEach(i=>i.addEventListener('change',()=>{voice=$('#vHigh').checked?'high':'low';drawSpec(form(aimS.b,aimS.h,aimS.r));if(!calK)regrade()}));
 const rnd=$('#rnd');let rh=false;
 const rTarget=()=>selV?setFree(selV.b,selV.h,selV):free?setFree(free.b,free.h,free.base):null;
 rnd.addEventListener('input',()=>{$('#rndv').textContent=rnd.value+'%';const q=rTarget();if(q&&rh)holdMove(q)});
@@ -519,8 +530,26 @@ const res={rms,col,per,F:null};if(rms<1e-4)return res;
 const p=12,r=new Float64Array(p+1);for(let l=0;l<=p;l++){let s=0;for(let n=0;n+l<N;n++)s+=w[n]*w[n+l];r[l]=s}r[0]*=1.0001;
 const a=lpc(r,p);if(!a)return res;const[zr,zi]=roots(a),fm=[];
 for(let i=0;i<p;i++){if(zi[i]<=0)continue;const m=Math.hypot(zr[i],zi[i]),f=Math.atan2(zi[i],zr[i])*fs/(2*Math.PI),bw=-Math.log(m)*fs/Math.PI;if(f>180&&f<fs/2-250&&bw<700){let er=0,ei=0;const w0=2*Math.PI*f/fs;for(let k=0;k<=p;k++){er+=a[k]*Math.cos(w0*k);ei-=a[k]*Math.sin(w0*k)}fm.push({f,bw,amp:-10*Math.log10(er*er+ei*ei)})}}
-fm.sort((u,v)=>u.f-v.f);const c1=fm.find(c=>c.f<1100&&c.bw<600);if(c1){const rest=fm.filter(c=>c.f>c1.f+150&&c.f<3500),lo=rest.find(c=>c.f<1400&&c.bw<650&&c1.amp-c.amp<22),hi=rest.find(c=>c.f>=1400&&c.bw<600),c2=lo||hi;
-res.lo=lo?lo.f:0;res.hi=hi?hi.f:0;if(c2){const c3=rest.find(c=>c.f>c2.f+150);res.F=[c1.f,c2.f,c3?c3.f:c2.f+800]}}return res}
+fm.sort((u,v)=>u.f-v.f);const c1=fm.find(c=>c.f<1100&&c.bw<600);if(c1){const rest=fm.filter(c=>c.f>c1.f+150&&c.f<3500),lo=rest.find(c=>c.f<1400&&c.bw<650&&c1.amp-c.amp<22),hi=rest.find(c=>c.f>=1400&&c.bw<600);
+res.c1=c1.f;res.lo=lo?lo.f:0;res.hi=hi?hi.f:0;const lb=lo?null:lowBand(x,fs);if(lb){res.lb1=lb[0];res.lb2=lb[1]}
+if(lo){const c3=rest.find(c=>c.f>lo.f+150);res.F=[c1.f,lo.f,c3?c3.f:lo.f+800]}else if(lb)res.F=[lb[0],lb[1],hi?hi.f:lb[1]+1500];else if(hi){const c3=rest.find(c=>c.f>hi.f+150);res.F=[c1.f,hi.f,c3?c3.f:hi.f+800]}}return res}
+/* A second, finer look below 2.5 kHz. Back rounded vowels (u, ɔː) can put F1 and F2 so close that the
+   main pass sees one peak and mistakes F3 for F2. Halving the sample rate lets a short predictor split them. */
+let LBF=null,LBW=null;
+function lowBand(x,fs){if(!LBF)LBF=firLP(.22,31);const N=x.length,M=N>>1,y=new Float64Array(M);for(let m=0;m<M;m++){let s=0;const c=2*m;for(let k=0;k<31;k++){const i=c-k+15;if(i>=0&&i<N)s+=LBF[k]*x[i]}y[m]=s}
+if(!LBW||LBW.length!==M){LBW=new Float64Array(M);for(let n=0;n<M;n++)LBW[n]=.54-.46*Math.cos(2*Math.PI*n/(M-1))}const w=new Float64Array(M);for(let n=0;n<M;n++)w[n]=(y[n]-(n?.9*y[n-1]:0))*LBW[n];
+const p=8,r=new Float64Array(p+1);for(let l=0;l<=p;l++){let s=0;for(let n=0;n+l<M;n++)s+=w[n]*w[n+l];r[l]=s}r[0]*=1.0001;const a=lpc(r,p);if(!a)return null;const[zr,zi]=roots(a),f2=fs/2,o=[];
+for(let i=0;i<p;i++){if(zi[i]<=0)continue;const f=Math.atan2(zi[i],zr[i])*f2/(2*Math.PI),bw=-Math.log(Math.hypot(zr[i],zi[i]))*f2/Math.PI;if(f>150&&f<2400)o.push({f,bw})}o.sort((u,v)=>u.f-v.f);
+const a1=o.find(c=>c.f<1000&&c.bw<500);if(!a1)return null;const a2=o.find(c=>c.f>a1.f+150&&c.f<1000&&c.bw<350);return a2?[a1.f,a2.f]:null}
+/* One take: decide once whether F2 is low (back vowel) or high (front vowel), then measure the
+   steady middle, the start and the end, and how long the voicing lasts. */
+function measureTake(fr){const vi=[];fr.forEach((f,i)=>{if(f.v)vi.push(i)});if(vi.length<12)return null;
+const mdn=v=>{const s=v.slice().sort((p,q)=>p-q);return s[s.length>>1]},a=vi[Math.floor(vi.length*.2)],b=vi[Math.ceil(vi.length*.8)-1],mid=vi.filter(i=>i>=a&&i<=b).map(i=>fr[i]);
+const isB=f=>f.lo>0||f.lb2>0,back=mid.filter(isB).length>=.4*mid.length,use=back?isB:(f=>f.hi>0),val=f=>back?(f.lo>0?[f.c1,f.lo]:[f.lb1,f.lb2]):[f.c1,f.hi];
+const at=L=>{const M=L.filter(use);return M.length?[mdn(M.map(f=>val(f)[0])),mdn(M.map(f=>val(f)[1]))]:null};
+const Fm=at(mid)||[mdn(mid.map(f=>f.F[0])),mdn(mid.map(f=>f.F[1]))],F3=mdn(mid.map(f=>f.F[2]).filter(x=>x>Fm[1]+150))||Fm[1]+800;
+const ok=f=>{const q=val(f);return Math.abs(Math.log(q[0]/Fm[0]))<.4&&Math.abs(Math.log(q[1]/Fm[1]))<.4},part=(p0,p1)=>{const L=vi.slice(Math.floor(vi.length*p0),Math.ceil(vi.length*p1)).map(i=>fr[i]).filter(f=>use(f)&&ok(f));return L.length>=3?at(L):null};
+return{F:[Fm[0],Fm[1],F3],a,b,back,v0:vi[0],v1:vi[vi.length-1],st:part(.15,.35),en:part(.65,.85)}}
 const REFV=RP.concat(RU).filter(v=>v.m);
 function place(F1,F2){let sw=0,sx=0,sy=0,sb=0,sh=0,sr=0,best=null,bd=1e9;for(const v of REFV){const d=Math.hypot(Math.log(F2/v.m[1]),1.4*Math.log(F1/v.m[0]));if(d<bd){bd=d;best=v}const w=1/(d*d+1e-4),[x,y]=pos(v.b,v.h);sw+=w;sx+=w*x;sy+=w*y;sb+=w*v.b;sh+=w*v.h;sr+=w*v.r}return{x:sx/sw,y:sy/sw,b:sb/sw,h:sh/sw,r:sr/sw,near:best}}
 const sg=$('#sg'),rmsg=t=>{$('#rmsg').textContent=t};let sgc=null,sgw=0,sgh=0,inkC=[0,0,0],bgC=[255,255,255],f2C='#0b7566',f3C='#888',dbTop=-1e9;
@@ -534,29 +563,57 @@ function sgShow(fr,fs,mark){sgInit();let m=-1e9;fr.forEach(f=>{for(const v of f.
 if(mark){sgc.fillStyle=cssCol('--ru');[mark[0],mark[1]].forEach(i=>sgc.fillRect(Math.floor(i*cw),0,Math.max(2,Math.round(window.devicePixelRatio||1)),sgh))}}
 let takes=[],curT=-1,tn=0,hist=[];
 const pc=x=>(x>0?'+':'')+Math.round(x*100)+'%';
-function coach(t){const v=t.target;if(!v||!v.m)return'';const d1=t.Fn[0]/v.m[0]-1,d2=t.Fn[1]/v.m[1]-1,o=[],big=x=>Math.abs(x)>.3,rd=v.r>.3;
+/* Calibration: your Russian vowels are native, so their distance from the reference speaker's
+   is the size of your vocal tract, not an accent. One factor (log-mean, as in Nearey's method) scales every take. */
+const CALV=['и','э','а','о','у'];let calK=null,calE=0,calSeq=null,calMsg='';
+try{const v=parseFloat(localStorage.getItem('vm-calK'));if(v>.7&&v<1.5){calK=v;calE=parseFloat(localStorage.getItem('vm-calE'))||0}}catch(e){}
+const nk=()=>calK||sc();
+function calStatus(){$('#calr').hidden=!calK;$('#calst').textContent=calSeq?`Calibrating: say ${calSeq[0]}, then pause.`:calK?`Calibrated: your formants run ×${calK.toFixed(2)}${calE?' (±'+calE.toFixed(2)+')':''} of the reference speaker's.`+(calE>.06*calK?' That spread is large: one of the Russian vowels may be mislabelled or misread.':''):`Not calibrated: grading assumes ${voice==='high'?'a high voice (×1.15)':'an adult male voice (×1.00)'}.`}
+function recal(){const L=takes.filter(t=>t.target&&t.target.t==='ru'&&CALV.includes(t.target.k));if(new Set(L.map(t=>t.target.k)).size>=3){const q=[];L.forEach(t=>{q.push(Math.log(t.F[0]/t.target.m[0]),Math.log(t.F[1]/t.target.m[1]))});const mu=q.reduce((a,b)=>a+b,0)/q.length,sd=Math.sqrt(q.reduce((a,b)=>a+(b-mu)**2,0)/(q.length-1));calK=Math.exp(mu);calE=calK*sd/Math.sqrt(q.length);try{localStorage.setItem('vm-calK',calK.toFixed(4));localStorage.setItem('vm-calE',calE.toFixed(4))}catch(e){}}regrade()}
+function regrade(){takes.forEach(t=>{t.Fn=t.F.map(f=>f/nk());t.pl=place(t.Fn[0],t.Fn[1])});takes.forEach(t=>{t.co=coach(t)});drawTakes();calStatus()}
+const LONG=v=>v.t==='rp'&&v.k.includes('ː'),SHORT=v=>['ɪ','e','ʌ','ɒ','ʊ'].includes(v.k);
+const vdist=(Fn,u)=>Math.hypot(Math.log(Fn[1]/u.m[1]),1.4*Math.log(Fn[0]/u.m[0]));
+const mdn1=v=>{const q=v.slice().sort((p,r)=>p-r);return q[q.length>>1]};
+function glideOf(t){const m=t.m;if(!m||!m.st||!m.en)return null;const a=m.st.map(f=>f/nk()),b=m.en.map(f=>f/nk());return{a,b,g:Math.hypot(Math.log(b[1]/a[1]),1.4*Math.log(b[0]/a[0])),d1:Math.log(b[0]/a[0]),d2:Math.log(b[1]/a[1])}}
+const chip=(c,l,w)=>`<span class="chip ${c}">${c==='g'?'✓':c==='c'?'~':c==='o'?'✗':'·'} ${l}${w?': '+w:''}</span>`;
+const PAIR={'iː':['ɪ','sheep','ship'],'ɪ':['iː','ship','sheep'],'e':['æ','bed','bad'],'æ':['e','bad','bed'],'ʌ':['ɑː','cut','cart'],'ɑː':['ʌ','cart','cut'],'ɒ':['ɔː','shot','short'],'ɔː':['ɒ','short','shot'],'ʊ':['uː','full','fool'],'uː':['ʊ','fool','full'],'ɜː':['ɔː','work','walk']};
+function coach(t){const v=t.target;if(!v||!v.m)return null;const d1=t.Fn[0]/v.m[0]-1,d2=t.Fn[1]/v.m[1]-1,cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
+if(v.t==='ru')return{ch:`<span class="chips">${chip('n','Calibration',CALV.includes(v.k)?'used':'not used')}</span>`,det:`<span class="adv">F1 ${pc(d1)}, F2 ${pc(d2)} against the reference speaker's ${v.k}. ${CALV.includes(v.k)?'Your native vowels are not graded: they set the scale for your voice.':'ы is left out of calibration because its reference is an estimate, not a measurement.'}</span>`};
+const o=[],big=x=>Math.abs(x)>.3,rd=v.r>.3;
 if(d1>.12)o.push(big(d1)?'far too open: close the jaw':'too open: close the jaw a little');else if(d1<-.12)o.push(big(d1)?'far too close: open the jaw more':'too close: open the jaw a little');
 if(d2>.1)o.push(rd?'too bright: round the lips more or pull the tongue back':(big(d2)?'tongue much too far forward: pull it back':'tongue too far forward: pull it back a little'));else if(d2<-.1)o.push(rd?'too dark: bring the tongue forward':(big(d2)?'tongue much too far back: push it forward, lips spread':'tongue too far back: push it forward a little'));
-const s=o.join('; '),cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
-return(t.pl.near!==v?`Sounds closer to ${t.pl.near.k} than to ${v.k}. `:'')+`Against ${v.k}: F1 ${pc(d1)}, F2 ${pc(d2)}. `+(s?cap(s)+'.':'On target.')}
-function drawTakes(){$('#you').innerHTML=takes.map((t,j)=>`<g class="you${j===curT?' cur':''}" data-j="${j}"><circle cx="${f1(t.pl.x)}" cy="${f1(t.pl.y)}" r="${j===curT?13:11}"/><text x="${f1(t.pl.x)}" y="${f1(t.pl.y)}">${t.i}</text></g>`).join('');
-$('#fyou').innerHTML=takes.map((t,j)=>`<g class="you${j===curT?' cur':''}" data-j="${j}"><circle cx="${f1(fx(t.Fn[1]))}" cy="${f1(fy(t.Fn[0]))}" r="${j===curT?12:10}"/><text x="${f1(fx(t.Fn[1]))}" y="${f1(fy(t.Fn[0]))}">${t.i}</text></g>`).join('');
+let nr=null,dn=1e9;REFV.forEach(u=>{if(u.t!=='rp')return;const d=vdist(t.Fn,u);if(d<dn){dn=d;nr=u}});const qc=!o.length?'g':nr===v?'c':'o',adv=[];
+adv.push(`F1 ${pc(d1)}, F2 ${pc(d2)} against ${v.k}`+(o.length?': '+o.join('; ')+'.':', on target.'));
+let lc='n',lw='',sc2='n',sw='';
+if(t.m&&t.m.dur&&(LONG(v)||SHORT(v))){const ms=Math.round(t.m.dur*1000),opp=takes.filter(u=>u!==t&&u.target&&u.m&&u.m.dur&&(LONG(v)?SHORT(u.target):LONG(u.target))).map(u=>u.m.dur),r=opp.length?t.m.dur/mdn1(opp):0;lw=ms+' ms';
+if(LONG(v)){lc=(opp.length?r>=1.3:t.m.dur>=.22)?'g':'o';if(lc==='o')adv.push(opp.length?`Length: only ${r.toFixed(1)}× your short vowels. Hold ${v.k} clearly longer, about 1.5 to 2 times.`:`Length: short for a long vowel. Hold ${v.k} longer.`)}
+else{lc=(opp.length?r<=.77:t.m.dur<=.2)?'g':'o';if(lc==='o')adv.push((opp.length?`Length: ${r.toFixed(1)}× your long vowels; ${v.k} should be clearly shorter. `:`Length: long for a short vowel. `)+`English never ends a word on ${v.k}, so practise it inside a word such as ${v.w?v.w.split(', ')[0]:'a short word'}, where the next consonant cuts it off.`)}}
+const G=glideOf(t);if(G){const al=['iː','uː'].includes(v.k)?.05:0;sc2=G.g<=.15+al?'g':G.g<=.28+al?'c':'o';sw=sc2==='g'?'steady':sc2==='c'?'slight slide':'slides';if(sc2==='o'){const A=place(G.a[0],G.a[1]).near,B=place(G.b[0],G.b[1]).near,dir=[];if(Math.abs(G.d1)>.06)dir.push(G.d1>0?'opens':'closes');if(Math.abs(G.d2)>.05)dir.push(G.d2>0?'moves forward':'moves back');adv.push(`Steadiness: it ${dir.join(' and ')||'moves'} as you say it${A!==B?`, from near ${A.k} to near ${B.k}`:''} (the arrow on the charts). RP ${v.k} holds one position: set the tongue and lips first, then keep them still.`)}}
+const P=PAIR[v.k];let bar='';if(P){const u=ALL[P[0]],dt=vdist(t.Fn,v),dp=vdist(t.Fn,u),pp=dt/(dt+dp+1e-9);bar=`<svg class="cbar" viewBox="0 0 310 30" role="img" aria-label="Between ${v.k} as in ${P[1]} and ${u.k} as in ${P[2]}, the take is closer to ${pp<.5?v.k:u.k}"><text x="72" y="20" text-anchor="end">${v.k} ${P[1]}</text><line class="tk" x1="82" y1="15" x2="226" y2="15"/><line class="md" x1="154" y1="4" x2="154" y2="26"/><text x="236" y="20">${P[2]} ${u.k}</text><circle cx="${f1(82+Math.min(1,Math.max(0,pp))*144)}" cy="15" r="7"/></svg>`}
+return{ch:`<span class="chips">${chip(qc,'Quality',qc==='g'?'':qc==='c'?'close':'heard as '+nr.k)}${lc!=='n'?chip(lc,'Length',lw):''}${sc2!=='n'?chip(sc2,'Steadiness',sw):''}</span>`,det:`${bar}<span class="adv">${cap(adv.join(' '))}</span>`}}
+/* The slide as an arrow through the take's dot. On the vowel chart the direction comes from the chart's own axes
+   (F1 down = more open, F2 left = further forward), so it cannot be bent by the interpolation that places the dot. */
+function glPath(t,main){const G=glideOf(t);if(!G||G.g<.06)return'';let x0,y0,x1,y1;
+if(main){const dx=-360*G.d2,dy=224*G.d1;x0=t.pl.x-dx/2;y0=t.pl.y-dy/2;x1=t.pl.x+dx/2;y1=t.pl.y+dy/2}else{x0=fx(G.a[1]);y0=fy(G.a[0]);x1=fx(G.b[1]);y1=fy(G.b[0])}
+return`<path class="glide" d="M${f1(x0)} ${f1(y0)}L${f1(x1)} ${f1(y1)}" marker-end="url(#ahk)"/>`}
+function drawTakes(){const ct=takes[curT];$('#you').innerHTML=(ct?glPath(ct,true):'')+takes.map((t,j)=>`<g class="you${j===curT?' cur':''}" data-j="${j}"><circle cx="${f1(t.pl.x)}" cy="${f1(t.pl.y)}" r="${j===curT?13:11}"/><text x="${f1(t.pl.x)}" y="${f1(t.pl.y)}">${t.i}</text></g>`).join('');
+$('#fyou').innerHTML=(ct?glPath(ct,false):'')+takes.map((t,j)=>`<g class="you${j===curT?' cur':''}" data-j="${j}"><circle cx="${f1(fx(t.Fn[1]))}" cy="${f1(fy(t.Fn[0]))}" r="${j===curT?12:10}"/><text x="${f1(fx(t.Fn[1]))}" y="${f1(fy(t.Fn[0]))}">${t.i}</text></g>`).join('');
 const opts=t=>'<option value="">choose…</option>'+[['RP',RP],['Russian',RU]].map(([l,L])=>`<optgroup label="${l}">`+L.filter(v=>v.m).map(v=>`<option value="${v.k}"${t.target===v?' selected':''}>${v.k}</option>`).join('')+'</optgroup>').join('');
-$('#takes').innerHTML=takes.map((t,j)=>`<div class="tk2${j===curT?' cur':''}" data-j="${j}"><b>${t.i}</b><span>Lands near ${t.pl.near.k} · F1 ${Math.round(t.F[0])}, F2 ${Math.round(t.F[1])} Hz</span><span><button type="button" data-a="play" aria-label="Play take ${t.i}">Play</button> <button type="button" data-a="del" aria-label="Remove take ${t.i}">×</button></span><span class="co"><label>I meant <select aria-label="Vowel you meant in take ${t.i}">${opts(t)}</select></label>${t.co?' '+t.co:''}</span></div>`).join('')}
+$('#takes').innerHTML=takes.map((t,j)=>`<div class="tk2${j===curT?' cur':''}" data-j="${j}"><b>${t.i}</b><span>Lands near ${t.pl.near.k} · F1 ${Math.round(t.F[0])}, F2 ${Math.round(t.F[1])} Hz${t.m&&t.m.dur?' · '+Math.round(t.m.dur*1000)+' ms':''}</span><span><button type="button" data-a="play" aria-label="Play take ${t.i}">Play</button> <button type="button" data-a="del" aria-label="Remove take ${t.i}">×</button></span><span class="co"><label>I meant <select aria-label="Vowel you meant in take ${t.i}">${opts(t)}</select></label>${t.co?t.co.ch+(j===curT?t.co.det:''):''}</span></div>`).join('')}
 function selTake(j,play){const t=takes[j];if(!t)return;curT=j;drawTakes();sgShow(t.fr,t.fs,t.mk);aim(t.pl.b,t.pl.h,t.pl.r,[t.F[0],t.F[1],t.F[2],3500*sc(),4500*sc()]);
 $('#sgcap').textContent=`Take ${t.i}: spectrogram 0 to 5 kHz. Dots: F1 (pink), F2 (teal), F3 (grey). The two red lines mark the stretch that was measured.`;if(play)playTake(t)}
 function playTake(t){if(!wake())return;try{const b=ac.createBuffer(1,t.s.length,t.fs);b.copyToChannel(t.s,0);const s=ac.createBufferSource();s.buffer=b;const g=ac.createGain();g.gain.value=1.4;s.connect(g);g.connect(ac.destination);s.start()}catch(e){}}
-function addTake(F,s,fs,fr,mk,lv){const Fn=F.map(f=>f/sc()),pl=place(Fn[0],Fn[1]),t={i:++tn,F,Fn,pl,s,fs,fr,mk,target:lv&&selV&&selV.m?selV:null};t.co=coach(t);takes.push(t);if(takes.length>12)takes.shift();if(mic){curT=takes.length-1;drawTakes()}else selTake(takes.length-1,false)}
+function addTake(F,s,fs,fr,mk,lv,m){const Fn=F.map(f=>f/nk()),pl=place(Fn[0],Fn[1]),t={i:++tn,F,Fn,pl,s,fs,fr,mk,m,target:lv&&selV&&selV.m?selV:null};if(calSeq&&calSeq.length)t.target=ALL[calSeq.shift()];takes.push(t);if(takes.length>12)takes.shift();
+if(calSeq&&!calSeq.length){calSeq=null;recal();calMsg=calK?`Calibrated from your Russian vowels: ×${calK.toFixed(2)}. Now pick an English vowel on the chart and record it.`:'Calibration needs three different Russian vowels. Try again.';rmsg(calMsg);if(mic)calMsg=''}else{takes.forEach(u=>{u.co=coach(u)});calStatus()}
+if(mic){curT=takes.length-1;drawTakes()}else selTake(takes.length-1,false)}
 function stream(fs,live,get){return{fs,live,get,N:Math.round(.03*fs),H:Math.round(.01*fs),seg:null,peak:0,quiet:0,k:0,out:0}}
 function onFrame(S,f){S.peak=Math.max(S.live?S.peak*.9995:S.peak,f.rms);const thr=S.live?Math.max(.004,S.peak*.12):S.thr;f.v=!!(f.F&&f.per>.45&&f.rms>thr);
 if(S.live){sgLive(f,S.fs);if(f.v&&hist.length>=3){const md=i=>hist.map(F=>F[i]).sort((a,b)=>a-b)[hist.length>>1];if(Math.abs(f.F[0]/md(0)-1)>.35||Math.abs(f.F[1]/md(1)-1)>.35){if(++S.out<5)f.v=false;else{hist=[];S.out=0}}else S.out=0}
-if(f.v){hist.push(f.F);if(hist.length>7)hist.shift();const m=i=>hist.map(F=>F[i]).sort((a,b)=>a-b)[hist.length>>1],F=[m(0),m(1),m(2)],Fn=F.map(v=>v/sc()),pl=place(Fn[0],Fn[1]);S.quiet=0;if(!(++S.k%3)){
+if(f.v){hist.push(f.F);if(hist.length>7)hist.shift();const m=i=>hist.map(F=>F[i]).sort((a,b)=>a-b)[hist.length>>1],F=[m(0),m(1),m(2)],Fn=F.map(v=>v/nk()),pl=place(Fn[0],Fn[1]);S.quiet=0;if(!(++S.k%3)){
 $('#lv').innerHTML=`<circle class="live" cx="${f1(pl.x)}" cy="${f1(pl.y)}" r="14"/>`;$('#flv').innerHTML=`<circle class="live" cx="${f1(fx(Fn[1]))}" cy="${f1(fy(Fn[0]))}" r="13"/>`;aim(pl.b,pl.h,pl.r,[F[0],F[1],F[2],3500*sc(),4500*sc()])}}else if(++S.quiet>20){$('#lv').innerHTML='';$('#flv').innerHTML='';hist=[]}}
 if(f.v){if(!S.seg)S.seg={fr:[],s:f.abs};S.seg.fr.push(f);S.seg.gap=0;S.seg.e=f.abs}else if(S.seg){S.seg.fr.push(f);if(++S.seg.gap>25)endSeg(S)}}
-function endSeg(S){const g=S.seg;S.seg=null;if(!g)return;g.fr.length-=g.gap||0;const vi=[];g.fr.forEach((f,i)=>{if(f.v)vi.push(i)});if(vi.length<12)return;
-const a=vi[Math.floor(vi.length*.2)],b=vi[Math.ceil(vi.length*.8)-1],mid=vi.filter(i=>i>=a&&i<=b).map(i=>g.fr[i]),mdn=v=>{const s=v.slice().sort((p,q)=>p-q);return s[s.length>>1]},md=k=>mdn(mid.map(f=>f.F[k]));
-const L=mid.filter(f=>f.lo>0),Hh=mid.filter(f=>f.hi>0),F2=L.length>=.4*mid.length?mdn(L.map(f=>f.lo)):Hh.length?mdn(Hh.map(f=>f.hi)):md(1),F3=mdn(mid.map(f=>f.F[2]).filter(x=>x>F2+150))||F2+800;
-const pad=Math.round(.06*S.fs);addTake([md(0),F2,F3],S.get(g.s-pad,g.e+S.N+pad),S.fs,g.fr,[a,b+1],S.live)}
+function endSeg(S){const g=S.seg;S.seg=null;if(!g)return;g.fr.length-=g.gap||0;const m=measureTake(g.fr);if(!m)return;m.dur=((m.v1-m.v0)*S.H+S.N)/S.fs;
+const pad=Math.round(.06*S.fs);addTake(m.F,S.get(g.s-pad,g.e+S.N+pad),S.fs,g.fr,[m.a,m.b+1],S.live,m)}
 let mic=null,live=null,lp=new Float32Array(0),lp0=0,ring=null,rw=0;
 const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 function feed(y){const R=ring.length;for(let i=0;i<y.length;i++)ring[(rw+i)%R]=y[i];rw+=y.length;const b=new Float32Array(lp.length+y.length);b.set(lp);b.set(y,lp.length);lp=b;let p=0;
@@ -582,12 +639,15 @@ catch(e){st.getTracks().forEach(t=>t.stop());rmsg(`The microphone was allowed, b
 $('#upl').addEventListener('change',async e=>{const fl=e.target.files&&e.target.files[0];e.target.value='';if(!fl)return;if(!wake())return;rmsg('Reading '+fl.name+'…');
 try{const ab=await ac.decodeAudioData(await fl.arrayBuffer()),ch=ab.getChannelData(0).subarray(0,Math.round(ab.sampleRate*90)),d=decim(ab.sampleRate),y=d.push(ch),S=stream(d.fs,false,(a,b)=>y.slice(Math.max(0,a),Math.min(y.length,b))),fr=[];
 for(let p=0;p+S.N<=y.length;p+=S.H){const f=anFrame(y.subarray(p,p+S.N),d.fs);f.abs=p;fr.push(f)}let mx=0;fr.forEach(f=>{if(f.rms>mx)mx=f.rms});S.thr=mx*.12;const n0=takes.length,t0=tn;fr.forEach(f=>onFrame(S,f));endSeg(S);
-const n=tn-t0;rmsg(n?`Found ${n} voiced stretch${n>1?'es':''} in ${fl.name}; each is a numbered dot.`:`No clear vowels found in ${fl.name}.`);if(!n){sgShow(fr,d.fs);$('#sgcap').textContent='Whole recording, 0 to 5 kHz.'}}
+const n=tn-t0;rmsg((n?`Found ${n} voiced stretch${n>1?'es':''} in ${fl.name}; each is a numbered dot.`:`No clear vowels found in ${fl.name}.`)+(calMsg?' '+calMsg:''));calMsg='';if(!n){sgShow(fr,d.fs);$('#sgcap').textContent='Whole recording, 0 to 5 kHz.'}}
 catch(err){rmsg('This browser could not read that file. Try MP3, M4A or WAV.')}});
 $('#clr').addEventListener('click',()=>{takes=[];curT=-1;drawTakes();sgInit();$('#sgcap').textContent='Spectrogram, 0 to 5 kHz. Dots: F1 (pink), F2 (teal), F3 (grey).'});
-$('#takes').addEventListener('change',e=>{const sl=e.target.closest('select');if(!sl)return;const t=takes[+sl.closest('.tk2').dataset.j];if(!t)return;t.target=ALL[sl.value]||null;t.co=coach(t);drawTakes()});
-$('#takes').addEventListener('click',e=>{if(e.target.closest('select,label'))return;const r=e.target.closest('.tk2');if(!r)return;const j=+r.dataset.j,a=e.target.closest('button')?.dataset.a;if(a==='del'){takes.splice(j,1);curT=Math.min(curT,takes.length-1);drawTakes();return}selTake(j,a==='play')});
+$('#takes').addEventListener('change',e=>{const sl=e.target.closest('select');if(!sl)return;const t=takes[+sl.closest('.tk2').dataset.j];if(!t)return;t.target=ALL[sl.value]||null;recal()});
+$('#calb').addEventListener('click',()=>{calSeq=['и','а','у'];calStatus();rmsg('Say и, а and у, pausing after each, either live or in an uploaded recording. They are your native vowels, so they show the page the size of your voice.')});
+$('#calr').addEventListener('click',()=>{calK=null;calE=0;calSeq=null;try{localStorage.removeItem('vm-calK');localStorage.removeItem('vm-calE')}catch(e){}regrade();rmsg('Calibration forgotten.')});
+$('#takes').addEventListener('click',e=>{if(e.target.closest('select,label'))return;const r=e.target.closest('.tk2');if(!r)return;const j=+r.dataset.j,a=e.target.closest('button')?.dataset.a;if(a==='del'){takes.splice(j,1);curT=Math.min(curT,takes.length-1);regrade();return}selTake(j,a==='play')});
 new ResizeObserver(()=>{if(curT>=0&&takes[curT]){const t=takes[curT];sgShow(t.fr,t.fs,t.mk)}else if(!mic)sgInit()}).observe(sg);
+calStatus();
 
 let tourT=[];const tb=$('#tour');
 function stopTour(){tourT.forEach(clearTimeout);tourT=[];tb.textContent='Play all RP vowels'}

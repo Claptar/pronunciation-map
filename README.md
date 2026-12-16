@@ -12,6 +12,7 @@ An interactive vowel chart for British English (RP), with Russian vowels on top,
 - **Measured view.** A second chart plots the same vowels by their first two formants (F1 and F2), using published measurements. Rounded vowels show where they would land with spread lips.
 - **Real words.** Example words can be played in a British text-to-speech voice, if the device has one.
 - **Your own voice.** Press Start listening and say a vowel or a word: a live dot follows your voice on both charts and the mouth view, and each utterance becomes a numbered take with its spectrogram, its measured F1 and F2, and feedback against the vowel you picked as the target. You can also upload a recording (a voice message works); each word becomes a take. Audio is analysed in the browser and never uploaded.
+- **Grading.** Each take with a target gets three checks: *Quality* (F1 and F2 against the measured target, and a bar showing whether it sits nearer the target or its minimal-pair partner, e.g. sheep/ship), *Length* (long vowels against short ones) and *Steadiness* (whether the vowel holds still or slides; the slide is drawn as an arrow). *Calibrate to my voice* scales the grading to your vocal tract using three Russian vowels.
 
 ## Sources
 
@@ -27,7 +28,16 @@ Chart positions are approximate; real speakers vary. Schwa (ə) has no measured 
 
 ## How your voice is measured
 
-The recording is downsampled to about 11 kHz and cut into 30 ms frames every 10 ms. Each frame gets an order-12 LPC fit; the formants are the angles of the LPC polynomial's roots. F2 is decided once per take: a resonance between F1 and 1400 Hz counts as F2 only if it is present in at least 40% of the measured frames, so weak resonances that flicker at a vowel's onset are not mistaken for F2, while the weak but steady F2 of a rounded back vowel is kept. A take's value is the median over the middle 60% of its voiced frames. Its spot on the vowel chart is interpolated from the reference vowels nearest to it in (log F1, log F2).
+The recording is downsampled to about 11 kHz and cut into 30 ms frames every 10 ms. Each frame gets an order-12 LPC fit; the formants are the angles of the LPC polynomial's roots. Back rounded vowels such as [u] can put F1 and F2 so close that this fit sees a single peak, so each frame also gets a second, order-8 fit at half the sample rate (0 to about 2.5 kHz), which separates them. F2 is decided once per take: if a second resonance below 1400 Hz (or, from the finer fit, below 1000 Hz) is present in at least 40% of the measured frames, the vowel is back and that resonance is F2; otherwise F2 is the first resonance above 1400 Hz. A take's value is the median over the middle 60% of its voiced frames. Its spot on the vowel chart is interpolated from the reference vowels nearest to it in (log F1, log F2).
+
+**Calibration.** Formants scale with the length of the vocal tract, so a speaker's vowels can sit higher or lower than the reference speakers' without any difference in accent. Your Russian vowels are native, so their ratio to the Russian reference values is taken as your scale: one factor, the geometric mean of the F1 and F2 ratios over и, э, а, о and у (Nearey's log-mean normalisation). Every take is divided by it before grading. The ± shown is the standard error of that mean; a large one usually means a mislabelled take. ы is left out because its reference value is an estimate.
+
+**Grades.**
+- *Quality* passes when F1 is within 12% and F2 within 10% of the target. Otherwise it is "close" if the nearest RP vowel is still the target, or "heard as" the nearest RP vowel. The bar places the take between the target and its minimal-pair partner by distance in (log F2, 1.4 × log F1).
+- *Length* compares long (ː) and short targets among your takes: a long vowel should be at least 1.3 times your short ones, a short one at most 0.77 times your long ones. With no takes of the other kind, rough limits are used (long at least 220 ms, short at most 200 ms). æ and schwa are not length-graded.
+- *Steadiness* measures F1 and F2 over 15 to 35% and 65 to 85% of the voiced part, and the distance between them in the same space. Up to 0.15 is steady, up to 0.28 a slight slide (0.05 more allowed for iː and uː, which often glide a little in RP).
+
+These limits are this page's choices, set against synthetic test vowels and a few real recordings, not published norms. F3 is shown on the spectrogram but not graded: the RP reference data used here gives only F1 and F2.
 
 ## Running it locally
 
