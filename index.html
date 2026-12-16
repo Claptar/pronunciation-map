@@ -551,7 +551,15 @@ const Fm=at(mid)||[mdn(mid.map(f=>f.F[0])),mdn(mid.map(f=>f.F[1]))],F3=mdn(mid.m
 const ok=f=>{const q=val(f);return Math.abs(Math.log(q[0]/Fm[0]))<.4&&Math.abs(Math.log(q[1]/Fm[1]))<.4},part=(p0,p1)=>{const L=vi.slice(Math.floor(vi.length*p0),Math.ceil(vi.length*p1)).map(i=>fr[i]).filter(f=>use(f)&&ok(f));return L.length>=3?at(L):null};
 return{F:[Fm[0],Fm[1],F3],a,b,back,v0:vi[0],v1:vi[vi.length-1],st:part(.15,.35),en:part(.65,.85)}}
 const REFV=RP.concat(RU).filter(v=>v.m);
-function place(F1,F2){let sw=0,sx=0,sy=0,sb=0,sh=0,sr=0,best=null,bd=1e9;for(const v of REFV){const d=Math.hypot(Math.log(F2/v.m[1]),1.4*Math.log(F1/v.m[0]));if(d<bd){bd=d;best=v}const w=1/(d*d+1e-4),[x,y]=pos(v.b,v.h);sw+=w;sx+=w*x;sy+=w*y;sb+=w*v.b;sh+=w*v.h;sr+=w*v.r}return{x:sx/sw,y:sy/sw,b:sb/sw,h:sh/sw,r:sr/sw,near:best}}
+/* Where a take goes on the tongue chart: a thin-plate spline through the reference vowels, from (log F2, 1.4 log F1)
+   to chart position. It puts each reference's own formants exactly on its symbol and bends as little as possible
+   in between, so shifting a take's formants shifts its dot smoothly. */
+const tpsK=r=>r>1e-12?r*r*Math.log(r):0,tpsU=(F1,F2)=>[Math.log(F2),1.4*Math.log(F1)];
+function tpsFit(P,V){const n=P.length,N=n+3,M=[];for(let i=0;i<N;i++){const row=new Float64Array(N+1);if(i<n){for(let j=0;j<n;j++)row[j]=tpsK(Math.hypot(P[i][0]-P[j][0],P[i][1]-P[j][1]));row[n]=1;row[n+1]=P[i][0];row[n+2]=P[i][1];row[N]=V[i]}else for(let j=0;j<n;j++)row[j]=i===n?1:P[j][i-n-1];M.push(row)}
+for(let c=0;c<N;c++){let q=c;for(let r=c+1;r<N;r++)if(Math.abs(M[r][c])>Math.abs(M[q][c]))q=r;[M[c],M[q]]=[M[q],M[c]];for(let r=0;r<N;r++){if(r===c)continue;const f=M[r][c]/M[c][c];if(f)for(let k=c;k<=N;k++)M[r][k]-=f*M[c][k]}}
+const w=M.map((r,i)=>r[N]/r[i]);return q=>{let z=w[n]+w[n+1]*q[0]+w[n+2]*q[1];for(let j=0;j<n;j++)z+=w[j]*tpsK(Math.hypot(q[0]-P[j][0],q[1]-P[j][1]));return z}}
+const TP=REFV.map(v=>tpsU(v.m[0],v.m[1])),TB=tpsFit(TP,REFV.map(v=>v.b)),TH=tpsFit(TP,REFV.map(v=>v.h)),TR=tpsFit(TP,REFV.map(v=>v.r));
+function place(F1,F2){let best=null,bd=1e9;for(const v of REFV){const d=Math.hypot(Math.log(F2/v.m[1]),1.4*Math.log(F1/v.m[0]));if(d<bd){bd=d;best=v}}const q=tpsU(F1,F2),b=Math.min(1.12,Math.max(-.12,TB(q))),h=Math.min(1.12,Math.max(-.12,TH(q))),r=Math.min(1,Math.max(0,TR(q))),[x,y]=pos(b,h);return{x:Math.min(546,Math.max(-26,x)),y:Math.min(366,Math.max(14,y)),b,h,r,near:best}}
 const sg=$('#sg'),rmsg=t=>{$('#rmsg').textContent=t};let sgc=null,sgw=0,sgh=0,inkC=[0,0,0],bgC=[255,255,255],f2C='#0b7566',f3C='#888',dbTop=-1e9;
 const rgb=s=>(s.match(/[\d.]+/g)||[0,0,0]).slice(0,3).map(Number);
 const cssCol=v=>{const e=document.createElement('i');e.style.color='var('+v+')';document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c};
